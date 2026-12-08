@@ -74,7 +74,7 @@ export function defaultState() {
       tweather: "partly", ttmin: "", ttmax: "", tfeel: "", train: "", thumid: "", twind: "약함", tcloud: "맑음", tdust: "보통",
       sci: "", tip: "", bg: "auto",
     },
-    interview: { on: true, reporter: "", citizen: "", bg: "auto", effect: "none" },
+    interview: { on: true, reporter: "", citizen: "", bg: "auto", picked: false, effect: "none" },
     captions: { studio: "", board: "", interview: "" },
     // 장면 1은 데스크 가운데, 장면 2는 왼쪽 날씨 표 옆(오른쪽)
     look: { studio: { pos: "center", size: "md" }, board: { pos: "right", size: "md" }, interview: { pos: "center", size: "md" } },
@@ -117,7 +117,7 @@ export function cleanState(raw) {
       bg: "auto",   // 내 사진 배경은 쓰지 않음
     },
     interview: {
-      on: true, reporter: str(i.reporter, MAX.name), citizen: str(i.citizen, MAX.name),
+      on: true, picked: i.picked === true, reporter: str(i.reporter, MAX.name), citizen: str(i.citizen, MAX.name),
       bg: pick(i.bg, ["auto", ...WIDS], "auto"), effect: pick(i.effect, ["none", ...WIDS], "none"),
     },
     captions: { studio: str(c.studio, MAX.caption), board: str(c.board, MAX.caption), interview: str(c.interview, MAX.caption) },

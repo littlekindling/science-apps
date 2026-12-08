@@ -1,13 +1,13 @@
 // 날씨 뉴스 스튜디오(원작: 기상캐스터 스튜디오) 화면 흐름: 1 방송 준비 → 2 날씨 자료 → 3 시민 인터뷰 → 4 촬영 → 5 완성(합치기·저장).
 // 학생·교사가 입력한 글은 캔버스 그림과 textContent 로만 쓴다(innerHTML 사용 안 함).
-import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.2";
-import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.2";
-import { drawNewsroom } from "./broadcast.js?v=2.2";
-import { Camera, Cutout } from "./camera.js?v=2.2";
-import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.2";
-import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.2";
-import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.2";
-import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.2";
+import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.4";
+import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.4";
+import { drawNewsroom } from "./broadcast.js?v=2.4";
+import { Camera, Cutout } from "./camera.js?v=2.4";
+import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.4";
+import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.4";
+import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.4";
+import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.4";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -156,13 +156,13 @@ export async function startApp(ctx = {}) {
   let autoThumb = null, autoFor = "";
   const paintStreetThumb = (c, id) => { const cx = c.getContext("2d"); cx.setTransform(192 / W, 0, 0, 108 / H, 0, 0); drawStreet(cx, id, 0, null); };
   const streetBox = $("[data-wc-street]");
-  for (const id of ["auto", ...WEATHERS.map((w) => w.id)]) {
+  for (const id of WEATHERS.map((w) => w.id)) {   // '오늘 날씨대로'는 없앰: 학생이 직접 고른다
     const b = el("button", "wc-card wc-card--sm"); b.type = "button"; b.dataset.v = id;
     const c = el("canvas", "wc-card__shot"); c.width = 192; c.height = 108;
     if (id !== "auto") paintStreetThumb(c, id);
     else autoThumb = c;
     b.append(c, el("span", "wc-card__name", id === "auto" ? "오늘 날씨대로" : weatherLabel(id)));
-    b.addEventListener("click", () => { st.interview.bg = id; paintChoices(); save(); });
+    b.addEventListener("click", () => { st.interview.bg = id; st.interview.picked = true; paintChoices(); save(); });
     streetBox.append(b);
   }
 
@@ -213,13 +213,13 @@ export async function startApp(ctx = {}) {
   const FILL = {
     setup: ["setup.news", "setup.anchor", "setup.caster", "interview.reporter", "interview.citizen"],
     forecast: ["forecast.region", "forecast.tmin", "forecast.tmax", "forecast.feel", "forecast.rain", "forecast.humid", "forecast.ttmin", "forecast.ttmax", "forecast.tfeel", "forecast.train", "forecast.thumid", "forecast.sci", "forecast.tip"],
-    interview: [],
+    interview: ["interview.picked"],   // 거리 배경을 직접 골라야 ✔
   };
   function paintFill() {
     for (const [v, keys] of Object.entries(FILL)) {
       const tab = $(`.wc-step[data-go="${v}"]`); if (!tab) continue;
       let badge = $(".wc-fill", tab); if (!badge) { badge = el("i", "wc-fill"); tab.append(badge); }
-      const n = keys.filter((k) => String(getPath(st, k) ?? "").trim() !== "").length, done = n === keys.length;
+      const n = keys.filter((k) => { const v = getPath(st, k); return v === true || (typeof v === "string" && v.trim() !== ""); }).length, done = n === keys.length;
       badge.textContent = done ? "✔" : `${n}/${keys.length}`; badge.classList.toggle("is-done", done);
       badge.setAttribute("aria-label", done ? "다 적었어요" : `${keys.length}칸 중 ${n}칸 적었어요`);
     }
@@ -233,7 +233,7 @@ export async function startApp(ctx = {}) {
     $$("[data-wc-choice]").forEach((box) => press(box, getPath(st, box.dataset.wcChoice)));
     press(studioBox, st.setup.bg === "photo" && photos.studio ? "" : st.setup.studio);
     $("[data-wc-board-bg]")?.setAttribute("aria-pressed", String(!(st.forecast.bg === "photo" && photos.board)));
-    press(streetBox, st.interview.bg === "photo" ? "" : st.interview.bg);
+    press(streetBox, st.interview.picked ? st.interview.bg : "");
     press(effBox, st.interview.effect);
     if (autoThumb && autoFor !== st.forecast.weather) { autoFor = st.forecast.weather; paintStreetThumb(autoThumb, autoFor); }
     $$("[data-wc-iv]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.wcIv === "on") === st.interview.on)));

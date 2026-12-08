@@ -250,3 +250,19 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 .wc-step[data-go="shoot"] b, .wc-step[data-go="finish"] b { background: #ffe3e3; color: #c92a2a; }
 .wc-step[data-go="shoot"][aria-current], .wc-step[data-go="finish"][aria-current] { background: #e03131; border-color: #e03131; color: #fff; }
 .wc-step[data-go="shoot"][aria-current] b, .wc-step[data-go="finish"][aria-current] b { background: #fff; color: #e03131; }
+
+/* v2.4: 좁은 가로 화면(태블릿)에서 탭 이름을 짧게, 넘치면 옆으로 밀기 */
+.wc-sl { font-style: normal; }
+@media (max-width: 1240px) {
+  .wc-sl { display: none; }
+  .wc-steps { justify-content: flex-start; gap: 6px; }
+  .wc-step { flex: 0 0 auto; padding: 0 10px; gap: 6px; }
+}
+@media (max-width: 1000px) {
+  .wc-step { flex: 1 0 auto; }
+}
+@media (max-width: 1100px) and (min-width: 1001px) {
+  .wc-ver { display: none; }
+  .wc-step { padding: 0 8px; gap: 4px; }
+  .wc-step b { width: 26px; height: 26px; font-size: 15px; }
+}
