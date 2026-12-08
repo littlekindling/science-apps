@@ -1,6 +1,6 @@
 {
-  "name": "기상캐스터 스튜디오",
-  "short_name": "기상캐스터",
+  "name": "날씨 뉴스 스튜디오",
+  "short_name": "날씨 뉴스",
   "description": "가상 스튜디오에서 일기 예보 영상을 찍고 태블릿에 저장해요.",
   "lang": "ko",
   "start_url": "./",

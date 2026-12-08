@@ -1,6 +1,6 @@
 // 무대: 배경 + 사람(카메라) + 방송 자막을 한 캔버스(화질에 따라 640×360~1920×1080)에 그린다. 녹화는 이 캔버스를 그대로 찍는다.
-import { W, H, rr, drawStreet, drawPhoto, drawLowerThird, drawCaption, CAPTION_Y, font, fitText } from "./art.js";
-import { drawNewsroom, drawForecast, logo, liveTag } from "./broadcast.js";
+import { W, H, rr, drawStreet, drawPhoto, drawLowerThird, drawCaption, CAPTION_Y, font, fitText } from "./art.js?v=2.1";
+import { drawNewsroom, drawForecast, logo, liveTag } from "./broadcast.js?v=2.1";
 
 const POS = { left: 0.27, center: 0.5, right: 0.73 };
 // 카메라 화면 높이 ÷ 영상 높이. 보통(1)은 카메라 화면이 영상 위아래에 꼭 맞고, 크게는 아래쪽이 화면 밖으로 나간다
@@ -95,7 +95,7 @@ export function drawScene(ctx, scene, st, t, cache, photos, person, capT = t) { 
     liveTag(ctx, "");
     logo(ctx, st.setup.news);
     if (iv.reporter) reporterTag(ctx, iv.reporter);
-    drawLowerThird(ctx, "시민 인터뷰", iv.citizen, "#ff2d55", ltY);
+    drawLowerThird(ctx, "시민", iv.citizen, "#ff2d55", ltY);
     caption();
   }
 }

@@ -2,9 +2,9 @@
 //   1) 쌤허브 교사: 앱 목록·수업 흐름이 연 창(주소 launch=hub, flow=) → initHub(로그인·앱 스타일·수업 흐름 위젯)
 //   2) 학생: 참여 코드로 들어온 세션(?as=student&c=…) → initStudent(자동 로그아웃 포함)
 //   3) 단독: 그 밖의 주소(미리보기 주소로 다른 선생님께 공개한 것 포함) → 로그인 없이 바로 열린다
-import { APP_SLUG } from "./data.js";
-import { startApp } from "./app.js";
-import { setupOffline } from "./offline.js";
+import { APP_SLUG } from "./data.js?v=2.1";
+import { startApp } from "./app.js?v=2.1";
+import { setupOffline } from "./offline.js?v=2.1";
 
 const $ = (s) => document.querySelector(s);
 
@@ -21,7 +21,7 @@ const $ = (s) => document.querySelector(s);
     e.prompt();
     const r = await e.userChoice.catch(() => null);
     window.__wcInstall = null; show();
-    if (r?.outcome === "accepted") window.SSUI?.toast?.("설치했어요. 홈 화면의 '기상캐스터' 아이콘으로 열어요.", { timeout: 6000 });
+    if (r?.outcome === "accepted") window.SSUI?.toast?.("설치했어요. 홈 화면의 '날씨 뉴스' 아이콘으로 열어요.", { timeout: 6000 });
   });
   addEventListener("appinstalled", () => { window.__wcInstall = null; show(); });
 })();
@@ -39,7 +39,7 @@ async function main() {
     const { initHub } = await import("/shared/index.js");
     const { APP_ENTRY_ID } = await import("/shared/config.js");
     const hub = await initHub({ appSlug: APP_SLUG });
-    ctx = { role: "teacher", invite: () => hub.openInvite({ appSlug: APP_SLUG, contentId: APP_ENTRY_ID, title: "기상캐스터 스튜디오" }) };
+    ctx = { role: "teacher", invite: () => hub.openInvite({ appSlug: APP_SLUG, contentId: APP_ENTRY_ID, title: "날씨 뉴스 스튜디오" }) };
   }
   $('[data-view="loading"]').hidden = true;
   await startApp(ctx);

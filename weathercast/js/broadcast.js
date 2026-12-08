@@ -1,8 +1,8 @@
 // 실제 방송처럼 보이는 화면: 장면 1 뉴스룸(점 세계 지도 벽 + 넓은 앵커 데스크, 5가지 색)과
 // 장면 2 날씨 예보(왼쪽 날씨 표 + 날씨에 따라 바뀌는 흐릿한 사진 느낌 배경). 2026-11 교사가 고른 시안 A(뉴스룸)·B(날씨 예보).
 // 여기 색 값은 영상 속 꾸미기(배경 그림)다 — CLAUDE.md 의 꾸미기 전용 파일 예외.
-import { W, H, rr, font, fitText, lin, drawIcon, layer, drawPhoto, DUST_COLOR } from "./art.js";
-import { weatherLabel } from "./data.js";
+import { W, H, rr, font, fitText, lin, drawIcon, layer, drawPhoto, DUST_COLOR } from "./art.js?v=2.1";
+import { weatherLabel, newsLabel } from "./data.js?v=2.1";
 
 const TAU = Math.PI * 2;
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -51,7 +51,7 @@ function worldMap(ctx, x, y, w, h, color, r) {
 
 /* ───────── 공통: 오른쪽 위 방송 로고, 왼쪽 위 LIVE ───────── */
 export function logo(ctx, name) {
-  const text = name || "우리 반 뉴스";
+  const text = newsLabel(name);
   ctx.save();
   ctx.font = font(900, 40);
   const tw = Math.min(380, ctx.measureText(text).width);

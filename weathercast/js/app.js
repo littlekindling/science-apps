@@ -1,13 +1,13 @@
-// 기상캐스터 스튜디오 화면 흐름: 1 방송 준비 → 2 날씨 자료 → 3 시민 인터뷰 → 4 촬영 → 5 완성(합치기·저장).
+// 날씨 뉴스 스튜디오(원작: 기상캐스터 스튜디오) 화면 흐름: 1 방송 준비 → 2 날씨 자료 → 3 시민 인터뷰 → 4 촬영 → 5 완성(합치기·저장).
 // 학생·교사가 입력한 글은 캔버스 그림과 textContent 로만 쓴다(innerHTML 사용 안 함).
-import { WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js";
-import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js";
-import { drawNewsroom } from "./broadcast.js";
-import { Camera, Cutout } from "./camera.js";
-import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js";
-import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js";
-import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js";
-import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js";
+import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.1";
+import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.1";
+import { drawNewsroom } from "./broadcast.js?v=2.1";
+import { Camera, Cutout } from "./camera.js?v=2.1";
+import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.1";
+import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.1";
+import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.1";
+import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.1";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -118,7 +118,13 @@ export async function startApp(ctx = {}) {
   for (const box of weatherBoxes) for (const w of WEATHERS) {
     const b = el("button", "wc-chip wc-chip--icon"); b.type = "button"; b.dataset.v = w.id;
     b.append(iconCanvas(w.id), el("span", null, w.label));
-    b.addEventListener("click", () => { setPath(st, box.dataset.wcWeather, w.id); paintChoices(); save(); });
+    b.addEventListener("click", () => {
+      setPath(st, box.dataset.wcWeather, w.id);
+      // 구름의 양 자동(학생이 다시 바꿀 수 있음)
+      const cf = box.dataset.wcWeather === "forecast.weather" ? "forecast.cloud" : "forecast.tcloud";
+      if (CLOUD_OF[w.id]) { setPath(st, cf, CLOUD_OF[w.id]); const sel = $(`[data-f="${cf}"]`); if (sel) sel.value = CLOUD_OF[w.id]; }
+      paintChoices(); save();
+    });
     box.append(b);
   }
 

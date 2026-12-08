@@ -1,8 +1,8 @@
-// 기상캐스터 스튜디오의 그림(캔버스). 스튜디오 5가지, 날씨 정보 화면, 날씨별 거리 13가지, 날씨 아이콘, 방송 자막.
+// 날씨 뉴스 스튜디오(원작: 기상캐스터 스튜디오)의 그림(캔버스). 스튜디오 5가지, 날씨 정보 화면, 날씨별 거리 13가지, 날씨 아이콘, 방송 자막.
 // 사진 파일 없이 모두 직접 그린다(저작권 걱정 없음, 비·눈·안개가 실제로 움직임).
 // 여기 색 값은 화면 틀이 아니라 영상 속 "꾸미기"(배경 그림)다 — CLAUDE.md 의 꾸미기 전용 파일 예외.
 // 모든 함수는 1280×720 좌표로 그린다(작은 화면은 호출하는 쪽에서 ctx.scale).
-import { weatherLabel, dateLabel } from "./data.js";
+import { weatherLabel, dateLabel, newsLabel } from "./data.js?v=2.1";
 
 export const W = 1280, H = 720;
 const FAMILY = '"CookieRun", "Pretendard", "Noto Sans KR", system-ui, sans-serif';
@@ -520,7 +520,7 @@ export function drawTitleCard(ctx, st, k, t) {
   ctx.translate(0, (1 - e) * 40);
   drawIcon(ctx, fc.weather, W / 2, 220, 200, t);
   ctx.fillStyle = "#fff"; ctx.textBaseline = "middle";
-  fitText(ctx, st.setup.news || "우리 반 뉴스", W / 2, 390, 1000, 92, 900, "center");
+  fitText(ctx, newsLabel(st.setup.news), W / 2, 390, 1000, 92, 900, "center");
   ctx.fillStyle = "#ffe68a";
   fitText(ctx, "날씨 예보", W / 2, 480, 600, 52, 900, "center");
   ctx.fillStyle = "rgba(255,255,255,.85)";
@@ -547,7 +547,7 @@ export function drawEndCard(ctx, st, k, t) {
     ctx.fillStyle = "#fff"; fitText(ctx, name, W / 2 + 10, y, 400, 44, 900, "left");
   });
   ctx.fillStyle = "#ffe68a";
-  fitText(ctx, `${st.setup.news || "우리 반 뉴스"} 날씨 예보였습니다`, W / 2, 630, 1000, 36, 700, "center");
+  fitText(ctx, `지금까지 ${newsLabel(st.setup.news)}였습니다`, W / 2, 630, 1000, 36, 700, "center");
   ctx.restore();
   drawIcon(ctx, st.forecast.tweather || "sunny", 1180, 100, 90, t);
 }
