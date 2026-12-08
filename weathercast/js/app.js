@@ -1,13 +1,13 @@
 // 날씨 뉴스 스튜디오(원작: 기상캐스터 스튜디오) 화면 흐름: 1 방송 준비 → 2 날씨 자료 → 3 시민 인터뷰 → 4 촬영 → 5 완성(합치기·저장).
 // 학생·교사가 입력한 글은 캔버스 그림과 textContent 로만 쓴다(innerHTML 사용 안 함).
-import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.5";
-import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.5";
-import { drawNewsroom } from "./broadcast.js?v=2.5";
-import { Camera, Cutout } from "./camera.js?v=2.5";
-import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.5";
-import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.5";
-import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.5";
-import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.5";
+import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.6";
+import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.6";
+import { drawNewsroom } from "./broadcast.js?v=2.6";
+import { Camera, Cutout } from "./camera.js?v=2.6";
+import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.6";
+import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.6";
+import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.6";
+import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.6";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -594,21 +594,6 @@ export async function startApp(ctx = {}) {
       const play = el("button", "wc-chip", "▶ 보기"); play.type = "button"; play.disabled = !c;
       play.addEventListener("click", () => openClip(s.id));
       row.append(txt, play);
-      return row;
-    }));
-    // 백업(접힘): 장면마다 [저장] [불러오기] + 처음부터 다시
-    $("[data-wc-backuplist]").replaceChildren(...sceneList().map((s) => {
-      const c = clips[s.id];
-      const row = el("div", "wc-cliprow");
-      const txt = el("span", "wc-cliprow__txt");
-      txt.append(el("b", null, `장면 ${s.no} ${s.label}`), el("small", null, c ? (c.loaded ? "불러온 영상" : "찍은 장면") : "없음"));
-      const save = el("button", "wc-chip", "저장"); save.type = "button"; save.disabled = !c;
-      save.addEventListener("click", () => saveClip(s.id));
-      const load = el("label", "wc-chip wc-chip--file", "불러오기");
-      const inp = el("input", "wc-file"); inp.type = "file"; inp.accept = "video/*";
-      inp.addEventListener("change", (e) => { const f = e.target.files?.[0]; e.target.value = ""; loadClip(s.id, f); });
-      load.append(inp);
-      row.append(txt, save, load, el("span"));
       return row;
     }));
     const none = !usedClips().length;

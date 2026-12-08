@@ -2,7 +2,7 @@
 // 사진 파일 없이 모두 직접 그린다(저작권 걱정 없음, 비·눈·안개가 실제로 움직임).
 // 여기 색 값은 화면 틀이 아니라 영상 속 "꾸미기"(배경 그림)다 — CLAUDE.md 의 꾸미기 전용 파일 예외.
 // 모든 함수는 1280×720 좌표로 그린다(작은 화면은 호출하는 쪽에서 ctx.scale).
-import { weatherLabel, dateLabel, newsLabel } from "./data.js?v=2.5";
+import { weatherLabel, dateLabel, newsLabel } from "./data.js?v=2.6";
 
 export const W = 1280, H = 720;
 const FAMILY = '"CookieRun", "Pretendard", "Noto Sans KR", system-ui, sans-serif';

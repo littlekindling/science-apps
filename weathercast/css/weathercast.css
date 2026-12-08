@@ -253,7 +253,7 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 
 /* v2.4: 좁은 가로 화면(태블릿)에서 탭 이름을 짧게, 넘치면 옆으로 밀기 */
 .wc-sl { font-style: normal; }
-@media (max-width: 1240px) {
+@media (max-width: 1320px) {
   .wc-sl { display: none; }
   .wc-steps { justify-content: flex-start; gap: 6px; }
   .wc-step { flex: 0 0 auto; padding: 0 10px; gap: 6px; }
@@ -280,3 +280,4 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 .wc-fin__steps [hidden] { display: none; }
 .wc-newhint { font-size: 12px; opacity: .6; }
 .wc-view--shoot .wc-recrow > .wc-rec, .wc-view--shoot .wc-recrow > [data-wc-play] { flex: 1 1 120px; }
+.wc-bar .ss-appbar__name { white-space: nowrap; flex-shrink: 0; }
