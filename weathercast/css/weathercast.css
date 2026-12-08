@@ -237,3 +237,16 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 .wc-survey__c { display: block; min-width: 0; }
 .wc-survey__c .ss-input, .wc-survey__c .ss-select { width: 100%; min-width: 0; box-sizing: border-box; }
 .wc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* v2.2: 날짜를 오늘·내일 제목 옆에 */
+.wc-day { display: flex; align-items: center; gap: 10px; }
+.wc-date { width: auto; min-width: 0; font-size: 1rem; padding: 6px 10px; min-height: 0; }
+.wc-date--auto { color: var(--ss-mut, #6e6e73); font-weight: 700; padding: 6px 0; }
+/* 장면 탭 채움 표시 */
+.wc-fill { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; font: 800 12px/1 system-ui, sans-serif; font-style: normal; color: #fff; background: #f08c00; }
+.wc-fill.is-done { background: #2b8a3e; }
+/* 촬영·완성 탭은 빨간색 */
+.wc-step[data-go="shoot"], .wc-step[data-go="finish"] { color: #c92a2a; border-color: #ffc9c9; }
+.wc-step[data-go="shoot"] b, .wc-step[data-go="finish"] b { background: #ffe3e3; color: #c92a2a; }
+.wc-step[data-go="shoot"][aria-current], .wc-step[data-go="finish"][aria-current] { background: #e03131; border-color: #e03131; color: #fff; }
+.wc-step[data-go="shoot"][aria-current] b, .wc-step[data-go="finish"][aria-current] b { background: #fff; color: #e03131; }

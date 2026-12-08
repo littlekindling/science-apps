@@ -1,8 +1,8 @@
 // 실제 방송처럼 보이는 화면: 장면 1 뉴스룸(점 세계 지도 벽 + 넓은 앵커 데스크, 5가지 색)과
 // 장면 2 날씨 예보(왼쪽 날씨 표 + 날씨에 따라 바뀌는 흐릿한 사진 느낌 배경). 2026-11 교사가 고른 시안 A(뉴스룸)·B(날씨 예보).
 // 여기 색 값은 영상 속 꾸미기(배경 그림)다 — CLAUDE.md 의 꾸미기 전용 파일 예외.
-import { W, H, rr, font, fitText, lin, drawIcon, layer, drawPhoto, DUST_COLOR } from "./art.js?v=2.1";
-import { weatherLabel, newsLabel } from "./data.js?v=2.1";
+import { W, H, rr, font, fitText, lin, drawIcon, layer, drawPhoto, DUST_COLOR } from "./art.js?v=2.2";
+import { weatherLabel, newsLabel } from "./data.js?v=2.2";
 
 const TAU = Math.PI * 2;
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -51,17 +51,17 @@ function worldMap(ctx, x, y, w, h, color, r) {
 
 /* ───────── 공통: 오른쪽 위 방송 로고, 왼쪽 위 LIVE ───────── */
 export function logo(ctx, name) {
-  const text = newsLabel(name);
+  const text = String(name || "").trim() ? newsLabel(name) : "";   // 비워 두면 아이콘만
   ctx.save();
   ctx.font = font(900, 40);
-  const tw = Math.min(380, ctx.measureText(text).width);
+  const tw = text ? Math.min(380, ctx.measureText(text).width) : -6;
   const x1 = W - 40, x0 = x1 - tw - 58, y = 58;
   // 마크: 겹친 원 두 개
   ctx.beginPath(); ctx.arc(x0 + 18, y, 18, 0, TAU); fill(ctx, "#ff8a00");
   ctx.beginPath(); ctx.arc(x0 + 34, y, 18, 0, TAU); ctx.globalAlpha = 0.9; fill(ctx, "#0a84ff"); ctx.globalAlpha = 1;
   ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2;
   ctx.fillStyle = "#ffffff"; ctx.textBaseline = "middle";
-  fitText(ctx, text, x1, y + 2, 380, 40, 900, "right");
+  if (text) fitText(ctx, text, x1, y + 2, 380, 40, 900, "right");
   ctx.restore();
 }
 export function liveTag(ctx, dateText) {

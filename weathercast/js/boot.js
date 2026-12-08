@@ -2,9 +2,9 @@
 //   1) 쌤허브 교사: 앱 목록·수업 흐름이 연 창(주소 launch=hub, flow=) → initHub(로그인·앱 스타일·수업 흐름 위젯)
 //   2) 학생: 참여 코드로 들어온 세션(?as=student&c=…) → initStudent(자동 로그아웃 포함)
 //   3) 단독: 그 밖의 주소(미리보기 주소로 다른 선생님께 공개한 것 포함) → 로그인 없이 바로 열린다
-import { APP_SLUG } from "./data.js?v=2.1";
-import { startApp } from "./app.js?v=2.1";
-import { setupOffline } from "./offline.js?v=2.1";
+import { APP_SLUG } from "./data.js?v=2.2";
+import { startApp } from "./app.js?v=2.2";
+import { setupOffline } from "./offline.js?v=2.2";
 
 const $ = (s) => document.querySelector(s);
 

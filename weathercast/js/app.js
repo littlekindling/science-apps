@@ -1,13 +1,13 @@
 // 날씨 뉴스 스튜디오(원작: 기상캐스터 스튜디오) 화면 흐름: 1 방송 준비 → 2 날씨 자료 → 3 시민 인터뷰 → 4 촬영 → 5 완성(합치기·저장).
 // 학생·교사가 입력한 글은 캔버스 그림과 textContent 로만 쓴다(innerHTML 사용 안 함).
-import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.1";
-import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.1";
-import { drawNewsroom } from "./broadcast.js?v=2.1";
-import { Camera, Cutout } from "./camera.js?v=2.1";
-import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.1";
-import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.1";
-import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.1";
-import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.1";
+import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.2";
+import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.2";
+import { drawNewsroom } from "./broadcast.js?v=2.2";
+import { Camera, Cutout } from "./camera.js?v=2.2";
+import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.2";
+import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.2";
+import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.2";
+import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.2";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -139,10 +139,14 @@ export async function startApp(ctx = {}) {
 
   // 스튜디오 5가지
   const studioBox = $("[data-wc-studios]");
+  const thumbs = [];   // 뉴스 이름을 바꾸면 다시 그린다
+  const paintThumbs = () => thumbs.forEach(([cx, id]) => { cx.clearRect(0, 0, W, H); drawNewsroom(cx, id, st, () => {}, null); });
+  let thumbTimer = 0;
+  $('[data-f="setup.news"]').addEventListener("input", () => { clearTimeout(thumbTimer); thumbTimer = setTimeout(paintThumbs, 200); });
   for (const s of STUDIOS) {
     const b = el("button", "wc-card"); b.type = "button"; b.dataset.v = String(s.id);
     const c = el("canvas", "wc-card__shot"); c.width = 384; c.height = 216;
-    const cx = c.getContext("2d"); cx.scale(384 / W, 216 / H); drawNewsroom(cx, s.id, st, () => {}, null);
+    const cx = c.getContext("2d"); cx.scale(384 / W, 216 / H); drawNewsroom(cx, s.id, st, () => {}, null); thumbs.push([cx, s.id]);
     b.append(c, el("span", "wc-card__name", s.label));
     b.addEventListener("click", () => { st.setup.studio = s.id; st.setup.bg = "theme"; paintChoices(); save(); });
     studioBox.append(b);
@@ -196,7 +200,34 @@ export async function startApp(ctx = {}) {
     paintChoices(); save();
   }));
 
+  // 오늘 날짜 → 내일 날짜(자동), 조사표 머리
+  function paintDates() {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(st.forecast.date || "");
+    let a = "", b = "", c = "";
+    if (m) { const d = new Date(+m[1], +m[2] - 1, +m[3]), t = new Date(d); t.setDate(d.getDate() + 1); a = `${d.getMonth() + 1}/${d.getDate()}`; c = `${t.getMonth() + 1}/${t.getDate()}`; b = `${t.getMonth() + 1}월 ${t.getDate()}일 (자동)`; }
+    $("[data-wc-tdate]").textContent = b;
+    $("[data-wc-d1]").textContent = a ? `오늘 ${a}` : "오늘";
+    $("[data-wc-d2]").textContent = c ? `내일 ${c}` : "내일";
+  }
+  // 장면 탭 채움 표시(✔ 또는 적은 칸/전체 칸)
+  const FILL = {
+    setup: ["setup.news", "setup.anchor", "setup.caster", "interview.reporter", "interview.citizen"],
+    forecast: ["forecast.region", "forecast.tmin", "forecast.tmax", "forecast.feel", "forecast.rain", "forecast.humid", "forecast.ttmin", "forecast.ttmax", "forecast.tfeel", "forecast.train", "forecast.thumid", "forecast.sci", "forecast.tip"],
+    interview: [],
+  };
+  function paintFill() {
+    for (const [v, keys] of Object.entries(FILL)) {
+      const tab = $(`.wc-step[data-go="${v}"]`); if (!tab) continue;
+      let badge = $(".wc-fill", tab); if (!badge) { badge = el("i", "wc-fill"); tab.append(badge); }
+      const n = keys.filter((k) => String(getPath(st, k) ?? "").trim() !== "").length, done = n === keys.length;
+      badge.textContent = done ? "✔" : `${n}/${keys.length}`; badge.classList.toggle("is-done", done);
+      badge.setAttribute("aria-label", done ? "다 적었어요" : `${keys.length}칸 중 ${n}칸 적었어요`);
+    }
+  }
+  document.addEventListener("input", () => { paintFill(); paintDates(); });
+
   function paintChoices() {
+    paintDates(); paintFill();
     const press = (box, v) => $$("[data-v]", box).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === String(v))));
     weatherBoxes.forEach((box) => press(box, getPath(st, box.dataset.wcWeather)));
     $$("[data-wc-choice]").forEach((box) => press(box, getPath(st, box.dataset.wcChoice)));

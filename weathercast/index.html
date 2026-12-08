@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>날씨 뉴스 스튜디오</title>
-  <script src="../shared/ui/js/theme.js?v=2.1"></script>
-  <link rel="stylesheet" href="../shared/ui/css/tokens.css?v=2.1">
-  <link rel="stylesheet" href="../shared/ui/css/components.css?v=2.1">
-  <link rel="stylesheet" href="../shared/ui/css/app-window.css?v=2.1">
-  <link rel="stylesheet" href="css/weathercast.css?v=2.1">
-  <link rel="stylesheet" href="../shared/ui/css/fonts.css?v=2.1">
-  <link rel="stylesheet" href="../shared/ui/css/skin-apple.css?v=2.1">
+  <script src="../shared/ui/js/theme.js?v=2.2"></script>
+  <link rel="stylesheet" href="../shared/ui/css/tokens.css?v=2.2">
+  <link rel="stylesheet" href="../shared/ui/css/components.css?v=2.2">
+  <link rel="stylesheet" href="../shared/ui/css/app-window.css?v=2.2">
+  <link rel="stylesheet" href="css/weathercast.css?v=2.2">
+  <link rel="stylesheet" href="../shared/ui/css/fonts.css?v=2.2">
+  <link rel="stylesheet" href="../shared/ui/css/skin-apple.css?v=2.2">
   <!-- 홈 화면에 추가(앱 아이콘) + 오프라인 저장(sw.js, js/offline.js) -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icon-192.png">
   <link rel="apple-touch-icon" href="img/icon-192.png">
   <link rel="preload" href="../shared/ui/fonts/CookieRun-Black.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../shared/ui/fonts/CookieRun-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="../shared/ui/js/ui.js?v=2.1" defer></script>
+  <script src="../shared/ui/js/ui.js?v=2.2" defer></script>
   <script>
     /* 앱 설치: 크롬이 "설치할 수 있어요"를 알려 주면 잡아 두었다가 '앱으로 설치' 단추로 띄운다(js/boot.js) */
     addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__wcInstall = e; document.dispatchEvent(new Event("wc:installable")); });
   </script>
-  <script type="module" src="js/boot.js?v=2.1"></script>
+  <script type="module" src="js/boot.js?v=2.2"></script>
   <script>
     /* 오래된 브라우저 안내: 앱 코드를 못 읽는 브라우저는 "불러오는 중"에서 멈추므로 10초 뒤 안내를 보여 준다 */
     setTimeout(function () {
@@ -38,7 +38,7 @@
   <!-- 앱 자체 메뉴(쌤허브 메뉴 없음): 앱 이름 · 단계 1~5 · 앱으로 설치 · 학생 초대(교사에게만). 위쪽은 고정, 아래 내용만 스크롤 -->
   <header class="ss-appbar wc-bar">
     <span class="ss-appbar__name">날씨 뉴스 스튜디오</span>
-    <span class="ss-badge wc-ver">v2.1</span>
+    <span class="ss-badge wc-ver">v2.2</span>
     <nav class="wc-steps" data-wc-steps hidden aria-label="만드는 순서">
       <button type="button" class="wc-step" data-go="setup"><b>1</b><span>장면1 오프닝</span></button>
       <button type="button" class="wc-step" data-go="forecast"><b>2</b><span>장면2 날씨예보</span></button>
@@ -87,17 +87,20 @@
         <button class="ss-btn ss-btn--ghost" type="button" data-wc-new>새 방송 만들기</button>
       </div>
       <h1 class="wc-title">장면1 오프닝</h1>
-      <p class="wc-lead">뉴스 이름과 모둠 친구들의 역할·이름을 쓰고, 마음에 드는 뉴스룸을 골라요. 이름은 영상 속 이름표와 마지막 '함께한 사람들'에 나와요.</p>
+      <p class="wc-lead">📝 활동지의 '1. 우리 모둠 뉴스 준비'를 옮겨 적고, 뉴스룸을 골라요.</p>
       <div class="wc-grid2">
-        <label class="wc-field"><span class="ss-label">뉴스 이름 <small class="wc-note--sm">끝에 '뉴스'가 저절로 붙어요</small></span>
-          <input class="ss-input ss-input--lg" data-f="setup.news" maxlength="12" placeholder="예: 오늘 날씨 어때?" autocomplete="off"></label>
-        <label class="wc-field"><span class="ss-label">아나운서 <small class="wc-note--sm">장면 1 이름표</small></span>
+        <label class="wc-field"><span class="ss-label">뉴스 이름</span>
+          <input class="ss-input ss-input--lg" data-f="setup.news" maxlength="12" placeholder="뉴스 이름" autocomplete="off"></label>
+      </div>
+      <h2 class="wc-sub">역할</h2>
+      <div class="wc-grid2">
+        <label class="wc-field"><span class="ss-label">아나운서</span>
           <input class="ss-input ss-input--lg" data-f="setup.anchor" maxlength="12" placeholder="아나운서 이름" autocomplete="off"></label>
-        <label class="wc-field"><span class="ss-label">기상캐스터 <small class="wc-note--sm">장면 2 이름표</small></span>
+        <label class="wc-field"><span class="ss-label">기상캐스터</span>
           <input class="ss-input ss-input--lg" data-f="setup.caster" maxlength="12" placeholder="기상캐스터 이름" autocomplete="off"></label>
-        <label class="wc-field"><span class="ss-label">기자 <small class="wc-note--sm">장면 3 이름표</small></span>
+        <label class="wc-field"><span class="ss-label">기자</span>
           <input class="ss-input ss-input--lg" data-f="interview.reporter" maxlength="12" placeholder="기자 이름" autocomplete="off"></label>
-        <label class="wc-field"><span class="ss-label">시민 <small class="wc-note--sm">장면 3 이름표</small></span>
+        <label class="wc-field"><span class="ss-label">시민</span>
           <input class="ss-input ss-input--lg" data-f="interview.citizen" maxlength="12" placeholder="시민 이름" autocomplete="off"></label>
       </div>
       <h2 class="wc-sub">뉴스룸 고르기</h2>
@@ -111,22 +114,18 @@
     <!-- 2. 날씨 자료 -->
     <section class="wc-view" data-view="forecast" hidden>
       <h1 class="wc-title">장면2 날씨예보</h1>
-      <p class="wc-lead">조사한 날씨를 적어요. 적은 내용이 기상캐스터 뒤 화면에 바로 나와요.</p>
+      <p class="wc-lead">📝 활동지의 '2. 날씨 조사하기' 표를 옮겨 적어요.</p>
       <div class="wc-split">
         <div class="wc-form">
-          <div class="wc-grid2">
-            <label class="wc-field"><span class="ss-label">지역</span>
-              <input class="ss-input ss-input--lg" data-f="forecast.region" maxlength="12" placeholder="예: 서울" autocomplete="off"></label>
-            <label class="wc-field"><span class="ss-label">날짜</span>
-              <input class="ss-input ss-input--lg" type="date" data-f="forecast.date"></label>
-          </div>
-          <fieldset class="wc-set"><legend class="ss-label">오늘 날씨 <small class="wc-note--sm">날씨 표 그림과 장면 2 배경</small></legend>
+          <label class="wc-field"><span class="ss-label">지역</span>
+            <input class="ss-input ss-input--lg" data-f="forecast.region" maxlength="12" placeholder="지역" autocomplete="off"></label>
+          <fieldset class="wc-set"><legend class="ss-label wc-day">오늘 <input class="ss-input wc-date" type="date" data-f="forecast.date" aria-label="오늘 날짜"></legend>
             <div class="wc-chips wc-chips--icon" data-wc-weather="forecast.weather"></div></fieldset>
-          <fieldset class="wc-set"><legend class="ss-label">내일 날씨 <small class="wc-note--sm">날씨 표의 내일 그림</small></legend>
+          <fieldset class="wc-set"><legend class="ss-label wc-day">내일 <span class="wc-date wc-date--auto" data-wc-tdate></span></legend>
             <div class="wc-chips wc-chips--icon" data-wc-weather="forecast.tweather"></div></fieldset>
           <!-- 활동지 '2. 날씨 조사하기' 표와 같은 순서 -->
           <div class="wc-survey" role="group" aria-label="날씨 조사표">
-            <span class="wc-survey__h">항목</span><span class="wc-survey__h">오늘</span><span class="wc-survey__h">내일</span>
+            <span class="wc-survey__h">항목</span><span class="wc-survey__h" data-wc-d1>오늘</span><span class="wc-survey__h" data-wc-d2>내일</span>
             <span class="wc-survey__k">최저 기온(℃)</span>
             <label class="wc-survey__c"><span class="wc-sr">오늘 최저 기온(℃)</span><input class="ss-input" type="number" inputmode="numeric" min="-40" max="50" data-f="forecast.tmin" placeholder="-2"></label>
             <label class="wc-survey__c"><span class="wc-sr">내일 최저 기온(℃)</span><input class="ss-input" type="number" inputmode="numeric" min="-40" max="50" data-f="forecast.ttmin" placeholder="1"></label>
@@ -171,9 +170,8 @@
     <!-- 3. 시민 인터뷰 -->
     <section class="wc-view" data-view="interview" hidden>
       <h1 class="wc-title">장면3 인터뷰</h1>
-      <p class="wc-lead">기자와 시민이 날씨 때문에 생활이 어떻게 달라졌는지 묻고 답하는 장면이에요.</p>
+      <p class="wc-lead">🏙️ 날씨에 어울리는 거리 배경을 골라요.</p>
       <div data-wc-iv-body>
-        <p class="wc-note">기자·시민 이름은 장면1 오프닝에서 적어요.</p>
         <div class="wc-split">
           <div class="wc-form">
             <fieldset class="wc-set"><legend class="ss-label">거리 배경</legend>
