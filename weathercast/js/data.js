@@ -100,7 +100,7 @@ export function cleanState(raw) {
   const s = r.setup || {}, f = r.forecast || {}, i = r.interview || {}, c = r.captions || {};
   const l = r.v >= 2 ? r.look || {} : {};   // 화면 배치가 바뀐 v2 전에 저장한 위치는 새 기본값으로
   return {
-    setup: { news: str(s.news, MAX.news), anchor: str(s.anchor, MAX.name), caster: str(s.caster, MAX.name), camera: str(s.camera, MAX.name), prompter: str(s.prompter, MAX.name), studio: pick(Number(s.studio), [1, 2, 3, 4, 5], 1), bg: pick(s.bg, ["theme", "photo"], "theme") },
+    setup: { news: str(s.news, MAX.news), anchor: str(s.anchor, MAX.name), caster: str(s.caster, MAX.name), camera: "", prompter: "", studio: pick(Number(s.studio), [1, 2, 3, 4, 5], 1), bg: "theme" },   // 카메라 감독·프롬프터·내 사진 배경은 쓰지 않음
     forecast: {
       region: str(f.region, MAX.region), date: /^\d{4}-\d{2}-\d{2}$/.test(f.date || "") ? f.date : d.forecast.date,
       weather: pick(f.weather, WIDS, "sunny"), tmin: num(f.tmin, -40, 50), tmax: num(f.tmax, -40, 50),
@@ -110,11 +110,11 @@ export function cleanState(raw) {
       tfeel: num(f.tfeel, -50, 60), train: num(f.train, 0, 999), thumid: num(f.thumid, 0, 100),
       twind: pick(f.twind, WIND, "약함"), tcloud: pick(f.tcloud, CLOUD, "맑음"), tdust: pick(f.tdust, DUST, "보통"),
       sci: str(f.sci, MAX.sci), tip: str(f.tip, MAX.tip),
-      bg: pick(f.bg, ["auto", "photo"], "auto"),
+      bg: "auto",   // 내 사진 배경은 쓰지 않음
     },
     interview: {
-      on: i.on !== false, reporter: str(i.reporter, MAX.name), citizen: str(i.citizen, MAX.name),
-      bg: pick(i.bg, ["auto", "photo", ...WIDS], "auto"), effect: pick(i.effect, ["none", ...WIDS], "none"),
+      on: true, reporter: str(i.reporter, MAX.name), citizen: str(i.citizen, MAX.name),
+      bg: pick(i.bg, ["auto", ...WIDS], "auto"), effect: pick(i.effect, ["none", ...WIDS], "none"),
     },
     captions: { studio: str(c.studio, MAX.caption), board: str(c.board, MAX.caption), interview: str(c.interview, MAX.caption) },
     look: Object.fromEntries(["studio", "board", "interview"].map((k) => [k, {

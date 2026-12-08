@@ -40,9 +40,9 @@
     <span class="ss-appbar__name">기상캐스터 스튜디오</span>
     <span class="ss-badge wc-ver">v2.0</span>
     <nav class="wc-steps" data-wc-steps hidden aria-label="만드는 순서">
-      <button type="button" class="wc-step" data-go="setup"><b>1</b><span>방송 준비</span></button>
-      <button type="button" class="wc-step" data-go="forecast"><b>2</b><span>날씨 자료</span></button>
-      <button type="button" class="wc-step" data-go="interview"><b>3</b><span>인터뷰</span></button>
+      <button type="button" class="wc-step" data-go="setup"><b>1</b><span>장면1 오프닝</span></button>
+      <button type="button" class="wc-step" data-go="forecast"><b>2</b><span>장면2 날씨예보</span></button>
+      <button type="button" class="wc-step" data-go="interview"><b>3</b><span>장면3 인터뷰</span></button>
       <button type="button" class="wc-step" data-go="shoot"><b>4</b><span>촬영</span></button>
       <button type="button" class="wc-step" data-go="finish"><b>5</b><span>완성</span></button>
     </nav>
@@ -86,7 +86,7 @@
         <p>이어서 만들던 방송이 있어요. 처음부터 다시 하려면 "새 방송 만들기"를 눌러요.</p>
         <button class="ss-btn ss-btn--ghost" type="button" data-wc-new>새 방송 만들기</button>
       </div>
-      <h1 class="wc-title">방송 준비</h1>
+      <h1 class="wc-title">장면1 오프닝</h1>
       <p class="wc-lead">방송 이름과 모둠 친구들의 역할·이름을 쓰고, 마음에 드는 뉴스룸을 골라요. 이름은 영상 속 이름표와 마지막 '함께한 사람들'에 나와요.</p>
       <div class="wc-grid2">
         <label class="wc-field"><span class="ss-label">방송 이름</span>
@@ -99,27 +99,18 @@
           <input class="ss-input ss-input--lg" data-f="interview.reporter" maxlength="12" placeholder="기자 이름" autocomplete="off"></label>
         <label class="wc-field"><span class="ss-label">시민 <small class="wc-note--sm">장면 3 이름표</small></span>
           <input class="ss-input ss-input--lg" data-f="interview.citizen" maxlength="12" placeholder="시민 이름" autocomplete="off"></label>
-        <label class="wc-field"><span class="ss-label">카메라 감독 <small class="wc-note--sm">마지막에 나와요</small></span>
-          <input class="ss-input ss-input--lg" data-f="setup.camera" maxlength="12" placeholder="카메라 감독 이름" autocomplete="off"></label>
-        <label class="wc-field"><span class="ss-label">프롬프터 <small class="wc-note--sm">마지막에 나와요</small></span>
-          <input class="ss-input ss-input--lg" data-f="setup.prompter" maxlength="12" placeholder="프롬프터 이름" autocomplete="off"></label>
       </div>
       <h2 class="wc-sub">뉴스룸 고르기</h2>
       <div class="wc-cards" data-wc-studios role="group" aria-label="스튜디오"></div>
-      <div class="wc-photo">
-        <label class="ss-btn wc-photo__btn">내 사진에서 고르기
-          <input class="wc-file" type="file" accept="image/*" data-wc-photo="studio"></label>
-        <span class="wc-note" data-wc-photo-name="studio">태블릿에 저장한 사진을 뉴스룸 배경으로 쓸 수 있어요. 앵커 데스크와 방송 이름은 그대로 나와요.</span>
-      </div>
       <div class="wc-foot">
         <span></span>
-        <button class="ss-btn ss-btn--main wc-next" type="button" data-go="forecast">다음: 날씨 자료</button>
+        <button class="ss-btn ss-btn--main wc-next" type="button" data-go="forecast">다음: 장면2 날씨예보</button>
       </div>
     </section>
 
     <!-- 2. 날씨 자료 -->
     <section class="wc-view" data-view="forecast" hidden>
-      <h1 class="wc-title">날씨 자료</h1>
+      <h1 class="wc-title">장면2 날씨예보</h1>
       <p class="wc-lead">조사한 날씨를 적어요. 적은 내용이 기상캐스터 뒤 화면에 바로 나와요.</p>
       <div class="wc-split">
         <div class="wc-form">
@@ -132,7 +123,7 @@
           <fieldset class="wc-set"><legend class="ss-label">오늘 날씨 <small class="wc-note--sm">날씨 표 그림과 장면 2 배경</small></legend>
             <div class="wc-chips wc-chips--icon" data-wc-weather="forecast.weather"></div></fieldset>
           <fieldset class="wc-set"><legend class="ss-label">내일 날씨 <small class="wc-note--sm">날씨 표의 내일 그림</small></legend>
-            <select class="ss-select ss-select--lg" data-f="forecast.tweather" data-wc-weather-select aria-label="내일 날씨"></select></fieldset>
+            <div class="wc-chips wc-chips--icon" data-wc-weather="forecast.tweather"></div></fieldset>
           <!-- 활동지 '2. 날씨 조사하기' 표와 같은 순서 -->
           <div class="wc-survey" role="group" aria-label="날씨 조사표">
             <span class="wc-survey__h">항목</span><span class="wc-survey__h">오늘</span><span class="wc-survey__h">내일</span>
@@ -165,14 +156,6 @@
             <input class="ss-input ss-input--lg" data-f="forecast.sci" maxlength="40" placeholder="예: 내일은 저기압이 다가와서 흐리고 비가 오겠다." autocomplete="off"></label>
           <label class="wc-field"><span class="ss-label">✎ 생활 꿀팁 한마디</span>
             <input class="ss-input ss-input--lg" data-f="forecast.tip" maxlength="40" placeholder="예: 우산을 꼭 챙기세요." autocomplete="off"></label>
-          <fieldset class="wc-set"><legend class="ss-label">장면 2 배경</legend>
-            <div class="wc-photo">
-              <button type="button" class="wc-chip" data-wc-board-bg="auto">날씨에 따라</button>
-              <label class="ss-btn wc-photo__btn">내 사진에서 고르기
-                <input class="wc-file" type="file" accept="image/*" data-wc-photo="board"></label>
-            </div>
-            <span class="wc-note" data-wc-photo-name="board">태블릿에 저장한 사진을 날씨 안내 배경으로 쓸 수 있어요.</span>
-          </fieldset>
         </div>
         <figure class="wc-preview">
           <canvas class="wc-canvas" data-wc-preview="board" aria-label="날씨 정보 화면 미리 보기"></canvas>
@@ -181,29 +164,20 @@
       </div>
       <div class="wc-foot">
         <button class="ss-btn wc-prev" type="button" data-go="setup">이전</button>
-        <button class="ss-btn ss-btn--main wc-next" type="button" data-go="interview">다음: 인터뷰</button>
+        <button class="ss-btn ss-btn--main wc-next" type="button" data-go="interview">다음: 장면3 인터뷰</button>
       </div>
     </section>
 
     <!-- 3. 시민 인터뷰 -->
     <section class="wc-view" data-view="interview" hidden>
-      <h1 class="wc-title">인터뷰</h1>
-      <p class="wc-lead">기자와 시민이 날씨 때문에 생활이 어떻게 달라졌는지 묻고 답하는 장면이에요. 넣을지 먼저 골라요.</p>
-      <div class="wc-seg" role="group" aria-label="인터뷰 장면">
-        <button type="button" class="wc-chip" data-wc-iv="on">인터뷰 넣기</button>
-        <button type="button" class="wc-chip" data-wc-iv="off">인터뷰 빼기</button>
-      </div>
+      <h1 class="wc-title">장면3 인터뷰</h1>
+      <p class="wc-lead">기자와 시민이 날씨 때문에 생활이 어떻게 달라졌는지 묻고 답하는 장면이에요.</p>
       <div data-wc-iv-body>
-        <p class="wc-note">기자·시민 이름은 1번 방송 준비에서 적어요.</p>
+        <p class="wc-note">기자·시민 이름은 장면1 오프닝에서 적어요.</p>
         <div class="wc-split">
           <div class="wc-form">
             <fieldset class="wc-set"><legend class="ss-label">거리 배경</legend>
               <div class="wc-chips wc-chips--street" data-wc-street></div></fieldset>
-            <div class="wc-photo">
-              <label class="ss-btn wc-photo__btn">내 사진에서 고르기
-                <input class="wc-file" type="file" accept="image/*" data-wc-photo="interview"></label>
-              <span class="wc-note" data-wc-photo-name="interview">태블릿에 저장한 거리 사진을 배경으로 쓸 수 있어요.</span>
-            </div>
             <fieldset class="wc-set" data-wc-effect-set hidden><legend class="ss-label">사진 위 날씨 효과</legend>
               <div class="wc-chips" data-wc-effect></div></fieldset>
           </div>
