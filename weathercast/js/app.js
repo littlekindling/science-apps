@@ -1,13 +1,13 @@
 // 날씨 뉴스 스튜디오(원작: 기상캐스터 스튜디오) 화면 흐름: 1 방송 준비 → 2 날씨 자료 → 3 시민 인터뷰 → 4 촬영 → 5 완성(합치기·저장).
 // 학생·교사가 입력한 글은 캔버스 그림과 textContent 로만 쓴다(innerHTML 사용 안 함).
-import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.4";
-import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.4";
-import { drawNewsroom } from "./broadcast.js?v=2.4";
-import { Camera, Cutout } from "./camera.js?v=2.4";
-import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.4";
-import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.4";
-import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.4";
-import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.4";
+import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.5";
+import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.5";
+import { drawNewsroom } from "./broadcast.js?v=2.5";
+import { Camera, Cutout } from "./camera.js?v=2.5";
+import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.5";
+import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.5";
+import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.5";
+import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.5";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -83,6 +83,10 @@ export async function startApp(ctx = {}) {
   const stageCanvas = $("[data-wc-stage]");
   const stage = new Stage(stageCanvas, () => st, { camera, cutout });
   stage.photos = photos;   // 촬영 화면·녹화에도 학생이 고른 배경 사진이 들어가게(같은 객체를 함께 씀)
+  st.quality = "mid";   // v2.5: 화질은 중간(720p)으로 고정
+  const SAVED_KEY = "weathercast:final-saved";   // 완성 영상을 저장했는지(새 방송 만들기 잠금 풀기)
+  const isSaved = () => { try { return localStorage.getItem(SAVED_KEY) === "1"; } catch { return false; } };
+  const setSaved = (v) => { try { v ? localStorage.setItem(SAVED_KEY, "1") : localStorage.removeItem(SAVED_KEY); } catch { /* 무시 */ } };
   const applyQuality = () => { const h = qualityOf(st.quality).h; stage.setHeight(h); cutout.maxH = h; };
   applyQuality();
   const previewCache = new Map();
@@ -260,6 +264,7 @@ export async function startApp(ctx = {}) {
     $$(".wc-step").forEach((b) => { if (b.dataset.go === v) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     if (v === "shoot") enterShoot(); else leaveShoot();
     if (v === "finish") paintFinish();
+    lockFinishTab();
     $(".wc-main").scrollTo({ top: 0 });   // 위쪽 메뉴는 고정, 내용 칸만 맨 위로
     $(`[data-view="${v}"] .wc-title`)?.focus?.();
   }
@@ -289,6 +294,22 @@ export async function startApp(ctx = {}) {
   requestAnimationFrame(loop);
 
   /* ───── 촬영 ───── */
+  /** 완성 탭의 '새 방송 만들기': 완성 영상을 저장하기 전에는 잠금(찍은 장면이 없으면 열림) */
+  function lockNewBtn() {
+    const nw = $('[data-view="finish"] [data-wc-new]'); if (!nw) return;
+    const lock = sceneList().some((s) => clips[s.id]) && !isSaved();
+    nw.disabled = lock || !!(recorder || counting || merging);
+    nw.textContent = lock ? "새 방송 만들기 🔒" : "새 방송 만들기";
+    nw.title = lock ? "완성 영상을 저장하면 누를 수 있어요" : "";
+  }
+  /** 위쪽 '5 완성' 탭: 장면을 다 찍기 전에는 잠금 */
+  function lockFinishTab() {
+    const left = sceneList().some((s) => !clips[s.id]);
+    const t5 = $('.wc-step[data-go="finish"]'); if (!t5) return;
+    t5.classList.toggle("is-locked", left);
+    t5.title = left ? "장면을 모두 찍으면 열려요" : "";
+    if (left) t5.disabled = true; else if (!(recorder || counting || merging)) t5.disabled = false;
+  }
   const sceneList = () => SCENES.filter((s) => s.id !== "interview" || st.interview.on);
   const sceneBox = $("[data-wc-scenes]");
   let shootTimer = 0;
@@ -411,11 +432,17 @@ export async function startApp(ctx = {}) {
     rec.classList.toggle("is-rec", !!recorder);
     $("[data-wc-play]").hidden = !clips[scene] || !!recorder || !!counting;
     $("[data-wc-play]").textContent = `▶ 장면 ${sc.no} 보기`;
-    $("[data-wc-save-clip]").hidden = !clips[scene] || !!recorder || !!counting;
     $$("[data-wc-facing]").forEach((b) => { b.disabled = !!(recorder || counting); b.setAttribute("aria-pressed", String(b.dataset.wcFacing === st.facing)); });
-    $$("[data-wc-quality]").forEach((b) => { b.disabled = !!(recorder || counting); b.setAttribute("aria-pressed", String(b.dataset.wcQuality === st.quality)); });
-    $("[data-wc-quality-note]").hidden = st.quality !== "high";
     $$(".wc-step, .wc-foot button").forEach((b) => { b.disabled = !!(recorder || counting || merging); });
+    // 다음 버튼: 아직 안 찍은 장면이 있으면 '다음: 장면 n 찍기', 다 찍으면 '다음: 영상 완성'
+    const left = sceneList().find((s) => !clips[s.id]);
+    const nb = $("[data-wc-to-finish]"), nh = $("[data-wc-next-hint]");
+    nb.textContent = left ? `다음: 장면 ${left.no} 찍기` : "다음: 영상 완성";
+    nb.dataset.target = left ? left.id : "";
+    nh.textContent = left ? `누르면 장면 ${left.no}로 넘어가요` : "✔ 모두 찍었어요";
+    nh.classList.toggle("is-ok", !left);
+    if (left && left.id === scene) { nb.textContent = `장면 ${left.no}을 찍어요`; nb.disabled = true; nh.textContent = "위의 '녹화 시작'을 눌러요"; nh.classList.remove("is-ok"); }
+    lockFinishTab(); lockNewBtn();
     if (!canRecord()) $("[data-wc-mic-note]").hidden = true;
   }
 
@@ -468,7 +495,7 @@ export async function startApp(ctx = {}) {
     try { clip = await r.stop(); } catch (e) { console.warn(e); }
     recorder = null;
     if (clip?.blob?.size) {
-      clips[which] = clip;
+      clips[which] = clip; setSaved(false);
       putFile(`clip:${which}`, clip);
       finalBlob = null;
       const next = sceneList().find((s) => !clips[s.id]);
@@ -518,6 +545,7 @@ export async function startApp(ctx = {}) {
     if (!pendingSave) return;
     const name = cleanFileName(saveName.value) || pendingSave.base;
     downloadFile(pendingSave.blob, `${name}.${extOf(pendingSave.blob.type)}`);
+    if (pendingSave.blob === finalBlob) { setSaved(true); paintFinish(); }
     pendingSave = null;
     window.SSUI?.closeModal(saveModal);
     toast("저장했어요. 갤러리나 '내 파일' 앱 > 다운로드에서 볼 수 있어요.");
@@ -529,8 +557,15 @@ export async function startApp(ctx = {}) {
     const c = clips[id], s = SCENES.find((x) => x.id === id);
     if (c) askSave(c.blob, baseName(st.setup.news, `장면${s.no}_${s.label.replace(/\s+/g, "")}`));
   };
-  $("[data-wc-save-clip]").addEventListener("click", () => saveClip(scene));
   $("[data-wc-modal-save]").addEventListener("click", () => { clipVideo.pause(); window.SSUI?.closeModal(clipModal); saveClip(clipId); });
+
+  $("[data-wc-to-finish]").addEventListener("click", () => {
+    const t = $("[data-wc-to-finish]").dataset.target;
+    if (recorder || counting || merging) return;
+    if (!t) { go("finish"); return; }
+    scene = t; paintShoot();
+    if (camera.stream && camera.wide !== (scene === "interview")) openCamera();
+  });
 
   /** 저장해 둔 장면 영상을 그 장면 자리에 불러온다 */
   async function loadClip(id, file) {
@@ -539,7 +574,7 @@ export async function startApp(ctx = {}) {
     toast("영상을 불러오는 중이에요…");
     const duration = await videoDuration(file);
     if (!duration) { toast("이 영상을 열지 못했어요. 이 앱에서 저장한 mp4·webm 영상을 골라 주세요."); return; }
-    clips[id] = { blob: file, duration, mime: file.type, loaded: true, name: file.name };
+    clips[id] = { blob: file, duration, mime: file.type, loaded: true, name: file.name }; setSaved(false);
     putFile(`clip:${id}`, clips[id]);
     finalBlob = null;
     paintFinish(); paintShoot();
@@ -549,31 +584,39 @@ export async function startApp(ctx = {}) {
   /* ───── 완성 ───── */
   const usedClips = () => sceneList().filter((s) => clips[s.id]).map((s) => ({ ...clips[s.id], scene: s }));
   function paintFinish() {
-    // ① 들어갈 장면: 장면마다 상태 + [불러오기] [저장]
+    // ① 들어갈 장면: 장면마다 상태 + [▶ 보기]
     $("[data-wc-cliplist]").replaceChildren(...sceneList().map((s) => {
       const c = clips[s.id];
-      const row = el("div", c ? "wc-cliprow is-done" : "wc-cliprow");
+      const row = el("div", c ? "wc-cliprow wc-cliprow--simple is-done" : "wc-cliprow wc-cliprow--simple");
       const txt = el("span", "wc-cliprow__txt");
       txt.append(el("b", null, `${c ? "✓ " : ""}장면 ${s.no} ${s.label}`),
-        el("small", null, c ? `${c.loaded ? "불러온 영상" : "찍은 장면"} ${timeText(c.duration)}${c.hasAudio === false ? " · 소리 없음" : ""}` : "안 찍음 · 빠져요"));
+        el("small", null, c ? `찍었어요 ${timeText(c.duration)}${c.hasAudio === false ? " · 소리 없음" : ""}` : "아직 안 찍었어요"));
+      const play = el("button", "wc-chip", "▶ 보기"); play.type = "button"; play.disabled = !c;
+      play.addEventListener("click", () => openClip(s.id));
+      row.append(txt, play);
+      return row;
+    }));
+    // 백업(접힘): 장면마다 [저장] [불러오기] + 처음부터 다시
+    $("[data-wc-backuplist]").replaceChildren(...sceneList().map((s) => {
+      const c = clips[s.id];
+      const row = el("div", "wc-cliprow");
+      const txt = el("span", "wc-cliprow__txt");
+      txt.append(el("b", null, `장면 ${s.no} ${s.label}`), el("small", null, c ? (c.loaded ? "불러온 영상" : "찍은 장면") : "없음"));
+      const save = el("button", "wc-chip", "저장"); save.type = "button"; save.disabled = !c;
+      save.addEventListener("click", () => saveClip(s.id));
       const load = el("label", "wc-chip wc-chip--file", "불러오기");
       const inp = el("input", "wc-file"); inp.type = "file"; inp.accept = "video/*";
       inp.addEventListener("change", (e) => { const f = e.target.files?.[0]; e.target.value = ""; loadClip(s.id, f); });
       load.append(inp);
-      const save = el("button", "wc-chip", "저장"); save.type = "button"; save.disabled = !c;
-      save.addEventListener("click", () => saveClip(s.id));
-      const play = el("button", "wc-chip", "▶ 보기"); play.type = "button"; play.disabled = !c;
-      play.addEventListener("click", () => openClip(s.id));
-      row.append(txt, play, load, save);
+      row.append(txt, save, load, el("span"));
       return row;
     }));
     const none = !usedClips().length;
     $("[data-wc-noclip]").hidden = !none;
     $("[data-wc-merge]").disabled = none || !!merging;
-    // ② 화질
-    const q = quality || st.quality;
-    $$("[data-wc-q]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wcQ === q)));
-    $("[data-wc-q-size]").textContent = `완성 영상 1분 약 ${qualityOf(q).mbPerMin}MB`;
+    $("[data-wc-merge]").textContent = finalBlob ? "🎬 완성 영상 다시 만들기" : "🎬 완성 영상 만들기";
+    // 새 방송 만들기: 완성 영상을 저장하기 전에는 잠금(찍은 장면이 없으면 그냥 열림)
+    lockNewBtn();
     // 왼쪽: 완성 전에는 시작 화면 미리 보기, 완성 뒤에는 영상
     $("[data-wc-final]").hidden = !finalBlob;
     $("[data-wc-merge-canvas]").hidden = !!finalBlob;
@@ -582,21 +625,13 @@ export async function startApp(ctx = {}) {
       c.width = 960; c.height = 540;
       const cx = c.getContext("2d"); cx.setTransform(960 / W, 0, 0, 540 / H, 0, 0);
       drawTitleCard(cx, st, 1, 1);
-      $("[data-wc-final-info]").textContent = "'영상 합치기'를 누르면 시작 화면 + 찍은 장면 + 끝 화면이 이어진 영상이 만들어져요.";
+      $("[data-wc-final-info]").hidden = true;
     }
-    // ④ 저장: 완성 영상이 있을 때만
-    $("[data-wc-download]").disabled = !finalBlob;
+    // 다시 저장하기: 완성 영상이 있을 때만
+    $("[data-wc-download]").hidden = !finalBlob; $("[data-wc-download]").disabled = !finalBlob;
+    $("[data-wc-merge-note]").hidden = !!finalBlob;
     $("[data-wc-share]").disabled = !finalBlob;
   }
-  $$("[data-wc-q]").forEach((b) => b.addEventListener("click", () => { quality = b.dataset.wcQ; paintFinish(); }));
-  // 촬영 화질: 촬영 화면 크기·카메라 해상도·녹화 화질이 함께 바뀐다(이미 찍은 장면은 그대로)
-  $$("[data-wc-quality]").forEach((b) => b.addEventListener("click", async () => {
-    if (recorder || counting || b.dataset.wcQuality === st.quality) return;
-    st.quality = b.dataset.wcQuality; quality = null; save();
-    applyQuality(); paintShoot();
-    if (camera.stream) await openCamera();
-  }));
-
   $("[data-wc-merge]").addEventListener("click", async () => {
     const list = usedClips();
     if (!list.length || merging) return;
@@ -608,7 +643,7 @@ export async function startApp(ctx = {}) {
     $("[data-wc-merge-err]").hidden = true;
     finalBlob = null;
     $("[data-wc-final]").hidden = true; $("[data-wc-merge-canvas]").hidden = false;
-    $("[data-wc-download]").disabled = true; $("[data-wc-share]").disabled = true;
+    $("[data-wc-download]").hidden = true; $("[data-wc-share]").disabled = true;
     $("[data-wc-merging]").hidden = false;
     $("[data-wc-merge]").disabled = true;
     paintShoot();
@@ -630,11 +665,13 @@ export async function startApp(ctx = {}) {
         // 소리: 모든 장면에 소리가 들어갔는지 알려 준다(형식도 함께 — 갤러리에서 소리가 안 나면 확인용)
         const sound = out.withSound === out.clipCount ? "소리 있음" : out.withSound ? `소리 일부만 (${out.withSound}/${out.clipCount}장면)` : "소리 없음";
         const tell = (sec) => { info.textContent = `길이 ${timeText(sec)} · 크기 ${sizeText(finalBlob.size)} · ${sound} · ${codecText(out.codecs || finalBlob.type)}`; };
-        tell(out.seconds);
+        info.hidden = false; tell(out.seconds);
         v.preload = "auto";
         v.onloadedmetadata = () => { if (Number.isFinite(v.duration) && v.duration > 0) { tell(v.duration); v.currentTime = Math.min(1.5, v.duration / 2); } };
         v.src = finalUrl;
         $("[data-wc-share]").hidden = !canShareFile(finalBlob, fileName(st.setup.news, extOf(finalBlob.type)));
+        setSaved(false);
+        askSave(finalBlob, baseName(st.setup.news));   // 다 만들어지면 저장 창을 바로 띄운다
       } else if (!merging.cancelled) $("[data-wc-merge-err]").hidden = false;
     } catch (e) {
       console.warn("merge:", e);
@@ -670,6 +707,7 @@ export async function startApp(ctx = {}) {
     if (ctx.studentName) st.setup.caster = String(ctx.studentName).slice(0, 12);
     SCENE_KEYS.forEach((k) => { clips[k] = null; });
     Object.keys(photos).forEach((k) => { photos[k] = null; }); finalBlob = null; scene = "studio";
+    setSaved(false);
     $("[data-wc-resume]").hidden = true;
     fillInputs(); go("setup");
     toast("새 방송을 시작해요.");

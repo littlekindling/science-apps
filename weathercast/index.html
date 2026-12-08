@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>날씨 뉴스 스튜디오</title>
-  <script src="../shared/ui/js/theme.js?v=2.4"></script>
-  <link rel="stylesheet" href="../shared/ui/css/tokens.css?v=2.4">
-  <link rel="stylesheet" href="../shared/ui/css/components.css?v=2.4">
-  <link rel="stylesheet" href="../shared/ui/css/app-window.css?v=2.4">
-  <link rel="stylesheet" href="css/weathercast.css?v=2.4">
-  <link rel="stylesheet" href="../shared/ui/css/fonts.css?v=2.4">
-  <link rel="stylesheet" href="../shared/ui/css/skin-apple.css?v=2.4">
+  <script src="../shared/ui/js/theme.js?v=2.5"></script>
+  <link rel="stylesheet" href="../shared/ui/css/tokens.css?v=2.5">
+  <link rel="stylesheet" href="../shared/ui/css/components.css?v=2.5">
+  <link rel="stylesheet" href="../shared/ui/css/app-window.css?v=2.5">
+  <link rel="stylesheet" href="css/weathercast.css?v=2.5">
+  <link rel="stylesheet" href="../shared/ui/css/fonts.css?v=2.5">
+  <link rel="stylesheet" href="../shared/ui/css/skin-apple.css?v=2.5">
   <!-- 홈 화면에 추가(앱 아이콘) + 오프라인 저장(sw.js, js/offline.js) -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icon-192.png">
   <link rel="apple-touch-icon" href="img/icon-192.png">
   <link rel="preload" href="../shared/ui/fonts/CookieRun-Black.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../shared/ui/fonts/CookieRun-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="../shared/ui/js/ui.js?v=2.4" defer></script>
+  <script src="../shared/ui/js/ui.js?v=2.5" defer></script>
   <script>
     /* 앱 설치: 크롬이 "설치할 수 있어요"를 알려 주면 잡아 두었다가 '앱으로 설치' 단추로 띄운다(js/boot.js) */
     addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__wcInstall = e; document.dispatchEvent(new Event("wc:installable")); });
   </script>
-  <script type="module" src="js/boot.js?v=2.4"></script>
+  <script type="module" src="js/boot.js?v=2.5"></script>
   <script>
     /* 오래된 브라우저 안내: 앱 코드를 못 읽는 브라우저는 "불러오는 중"에서 멈추므로 10초 뒤 안내를 보여 준다 */
     setTimeout(function () {
@@ -38,7 +38,7 @@
   <!-- 앱 자체 메뉴(쌤허브 메뉴 없음): 앱 이름 · 단계 1~5 · 앱으로 설치 · 학생 초대(교사에게만). 위쪽은 고정, 아래 내용만 스크롤 -->
   <header class="ss-appbar wc-bar">
     <span class="ss-appbar__name">날씨 뉴스 스튜디오</span>
-    <span class="ss-badge wc-ver">v2.4</span>
+    <span class="ss-badge wc-ver">v2.5</span>
     <nav class="wc-steps" data-wc-steps hidden aria-label="만드는 순서">
       <button type="button" class="wc-step" data-go="setup"><b>1</b><span><i class="wc-sl">장면1 </i>오프닝</span></button>
       <button type="button" class="wc-step" data-go="forecast"><b>2</b><span><i class="wc-sl">장면2 </i>날씨예보</span></button>
@@ -194,6 +194,7 @@
     <!-- 4. 촬영 -->
     <section class="wc-view wc-view--shoot" data-view="shoot" hidden>
       <div class="wc-scenes" role="tablist" aria-label="장면" data-wc-scenes></div>
+      <p class="wc-hint" data-wc-scene-hint></p>
       <div class="wc-stage">
         <canvas class="wc-canvas wc-stage__canvas" data-wc-stage aria-label="촬영 화면"></canvas>
         <div class="wc-stage__top">
@@ -207,16 +208,6 @@
           <button class="ss-btn ss-btn--main" type="button" data-wc-cam-retry>카메라 다시 켜기</button>
         </div>
       </div>
-      <!-- 녹화 단추는 촬영 화면 바로 아래(휴대폰), 넓은 화면은 오른쪽 칸 맨 위 -->
-      <div class="wc-recrow">
-        <button type="button" class="ss-btn ss-btn--danger wc-rec" data-wc-record>녹화 시작</button>
-        <button type="button" class="ss-btn" data-wc-play hidden>찍은 장면 보기</button>
-        <button type="button" class="ss-btn" data-wc-save-clip hidden>장면 저장</button>
-        <!-- 마이크 소리 막대: 말하면 움직인다(녹음되는지 바로 확인) -->
-        <label class="wc-mic" data-wc-mic hidden><span class="wc-mic__k">마이크</span>
-          <meter class="wc-mic__bar" min="0" max="1" low="0.08" high="0.85" optimum="0.4" value="0" data-wc-mic-level></meter></label>
-      </div>
-      <p class="wc-hint" data-wc-scene-hint></p>
       <!-- 녹화 설정: 이름 + 작은 단추를 한 줄씩(촬영 화면 높이 안에 다 들어가게) -->
       <div class="wc-controls">
         <label class="wc-row"><span class="wc-row__k">자막</span>
@@ -237,13 +228,6 @@
             <button type="button" class="wc-chip" data-wc-cappos="middle">가운데</button>
             <button type="button" class="wc-chip" data-wc-cappos="bottom">아래</button>
           </div></div>
-        <div class="wc-row"><span class="wc-row__k">화질</span>
-          <div class="wc-mini" role="group" aria-label="화질">
-            <button type="button" class="wc-chip" data-wc-quality="low">낮음</button>
-            <button type="button" class="wc-chip" data-wc-quality="mid">중간</button>
-            <button type="button" class="wc-chip" data-wc-quality="high">높음</button>
-          </div></div>
-        <p class="wc-note wc-note--sm" data-wc-quality-note hidden>높음은 성능 좋은 기기에서 써요. 끊기면 중간·낮음으로.</p>
         <div class="wc-row" data-wc-facing-set><span class="wc-row__k">카메라</span>
           <div class="wc-mini" role="group" aria-label="카메라">
             <button type="button" class="wc-chip" data-wc-facing="environment">뒤</button>
@@ -267,9 +251,17 @@
           </div></div>
         <p class="wc-note wc-note--sm" data-wc-mic-note hidden>마이크가 꺼져 있어 소리 없이 찍혀요. 브라우저에서 마이크를 허용하면 소리도 함께 찍혀요.</p>
       </div>
+      <!-- 녹화 단추: 설정 맨 아래 -->
+      <div class="wc-recrow">
+        <button type="button" class="ss-btn ss-btn--danger wc-rec" data-wc-record>녹화 시작</button>
+        <button type="button" class="ss-btn" data-wc-play hidden>찍은 장면 보기</button>
+        <!-- 마이크 소리 막대: 말하면 움직인다(녹음되는지 바로 확인) -->
+        <label class="wc-mic" data-wc-mic hidden><span class="wc-mic__k">마이크</span>
+          <meter class="wc-mic__bar" min="0" max="1" low="0.08" high="0.85" optimum="0.4" value="0" data-wc-mic-level></meter></label>
+      </div>
       <div class="wc-foot">
         <button class="ss-btn wc-prev" type="button" data-go="interview">이전</button>
-        <button class="ss-btn ss-btn--main wc-next" type="button" data-go="finish" data-wc-to-finish>다음: 영상 완성</button>
+        <span class="wc-nextwrap"><button class="ss-btn ss-btn--main wc-next" type="button" data-wc-to-finish>다음: 영상 완성</button><small class="wc-nexthint" data-wc-next-hint></small></span>
       </div>
     </section>
 
@@ -284,31 +276,25 @@
           <p class="wc-note wc-note--sm">영상 합치는 중… <b data-wc-pct>0%</b> · 다 될 때까지 화면을 끄거나 다른 앱으로 가지 마세요.</p>
           <button class="ss-btn" type="button" data-wc-cancel>그만하기</button>
         </div>
-        <p class="wc-note wc-note--sm" data-wc-final-info>"영상 합치기"를 누르면 시작 화면 + 찍은 장면 + 끝 화면이 이어진 영상이 만들어져요.</p>
+        <p class="wc-note wc-note--sm" data-wc-final-info hidden></p>
         <div class="ss-alert ss-alert--error" role="alert" data-wc-merge-err hidden><p>영상을 합치지 못했어요. 화면을 켜 둔 채로 "영상 합치기"를 다시 눌러 주세요.</p></div>
       </div>
       <div class="wc-fin__side">
         <ol class="wc-fin__steps">
           <li><b>① 들어갈 장면</b>
-            <!-- 장면마다: 찍은 장면 / 불러온 영상 / 안 찍음 + [불러오기] [저장] -->
             <div class="wc-cliprows" data-wc-cliplist></div>
-            <p class="wc-note wc-note--sm" data-wc-noclip hidden>아직 장면이 없어요. 촬영에서 찍거나, '불러오기'로 저장해 둔 장면 영상을 넣어요.</p></li>
-          <li><b>② 완성 영상 화질</b>
-            <div class="wc-mini" role="group" aria-label="완성 영상 화질">
-              <button type="button" class="wc-chip" data-wc-q="low">낮음 360p</button>
-              <button type="button" class="wc-chip" data-wc-q="mid">중간 720p</button>
-              <button type="button" class="wc-chip" data-wc-q="high">높음 1080p</button>
-            </div>
-            <span class="wc-note wc-note--sm" data-wc-q-size></span></li>
-          <li><b>③ 합치기</b>
-            <button class="ss-btn ss-btn--main wc-big" type="button" data-wc-merge>영상 합치기</button></li>
-          <li><b>④ 저장하기</b>
-            <div class="wc-fin__row">
-              <button class="ss-btn ss-btn--main" type="button" data-wc-download disabled>태블릿에 저장</button>
-              <button class="ss-btn" type="button" data-wc-share hidden disabled>공유하기</button>
-            </div>
-            <p class="wc-note wc-note--sm">갤러리(또는 내 파일 › 다운로드)에 저장돼요.</p></li>
+            <p class="wc-note wc-note--sm" data-wc-noclip hidden>아직 찍은 장면이 없어요. 촬영 탭에서 찍어요.</p></li>
+          <li><b>② 완성하기</b>
+            <button class="ss-btn ss-btn--main wc-big" type="button" data-wc-merge>🎬 완성 영상 만들기</button>
+            <p class="wc-note wc-note--sm" data-wc-merge-note>다 만들어지면 저장 창이 바로 떠요.</p>
+            <button class="ss-btn" type="button" data-wc-download hidden>다시 저장하기</button>
+            <button class="ss-btn" type="button" data-wc-share hidden disabled>공유하기</button></li>
         </ol>
+        <details class="wc-backup">
+          <summary>백업 <small>(선생님용 · 장면 저장·불러오기)</small></summary>
+          <div class="wc-cliprows" data-wc-backuplist></div>
+          <p class="wc-note wc-note--sm">태블릿이 바뀌었을 때, 저장해 둔 장면 영상을 불러와 되살려요.</p>
+        </details>
         <div class="wc-foot wc-fin__foot">
           <button class="ss-btn wc-prev" type="button" data-go="shoot">이전</button>
           <button class="ss-btn ss-btn--ghost" type="button" data-wc-new>새 방송 만들기</button>
@@ -324,7 +310,7 @@
       <div class="ss-modal__body"><video class="wc-video" controls playsinline data-wc-clipvideo></video></div>
       <div class="ss-modal__foot">
         <button class="ss-btn ss-btn--danger" type="button" data-wc-retake>다시 찍기</button>
-        <button class="ss-btn" type="button" data-wc-modal-save>이 장면 저장</button>
+        <button class="ss-btn" type="button" data-wc-modal-save hidden>이 장면 저장</button>
         <button class="ss-btn ss-btn--main" type="button" data-ss-close>닫기</button>
       </div>
     </div>

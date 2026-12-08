@@ -101,7 +101,7 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 .wc-hidden-media { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; z-index: -1; }
 
 /* 촬영 */
-.wc-view--shoot { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "scenes scenes" "stage rec" "stage side" "hint side" "foot foot"; grid-template-rows: auto auto 1fr auto auto; column-gap: 16px; row-gap: 10px; }
+.wc-view--shoot { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "scenes scenes" "hint hint" "stage side" "stage rec" "foot foot"; grid-template-rows: auto auto auto 1fr auto; column-gap: 16px; row-gap: 10px; }
 .wc-view--shoot[hidden] { display: none; }
 /* 장면 단추: "장면 1 스튜디오 · 상태" 한 줄 */
 .wc-scenes { grid-area: scenes; display: flex; gap: 8px; overflow-x: auto; }
@@ -117,7 +117,7 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 .wc-stage .wc-stage__warn { position: absolute; left: 12px; right: 12px; top: 12px; margin: 0; background: var(--as-card); color: var(--as-ink); box-shadow: var(--as-sh); }
 .wc-stage__warn[hidden] { display: none; }
 /* 촬영 화면은 화면 높이에 맞춰(위쪽 메뉴·장면 단추를 뺀 높이) 스크롤 없이 다 보이게 */
-.wc-stage { grid-area: stage; position: relative; justify-self: center; width: 100%; max-width: calc((100dvh - 225px) * 16 / 9); }
+.wc-stage { grid-area: stage; position: relative; justify-self: center; width: 100%; max-width: calc((100dvh - 300px) * 16 / 9); align-self: start; }
 .wc-stage__top { position: absolute; right: 12px; bottom: 12px; justify-content: flex-end; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none; }
 .wc-stage__msg { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px;
   background: var(--as-card); border-radius: var(--as-rad); text-align: center; }
@@ -135,7 +135,7 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 .wc-mini { display: flex; gap: 4px; }
 .wc-mini .wc-chip { flex: 1 1 0; min-height: 40px; padding: 0 8px; font-size: 16px; white-space: nowrap; }
 .wc .wc-note--sm { font-size: 15px; }
-.wc-recrow { grid-area: rec; display: flex; flex-wrap: wrap; gap: 8px; align-self: start; }
+.wc-recrow { grid-area: rec; display: flex; flex-wrap: wrap; gap: 8px; align-self: start; margin-top: 4px; }
 .wc-recrow > * { flex: 1 1 140px; }
 .wc-recrow > .wc-rec { flex: 2 1 200px; }
 /* 마이크 소리 막대 */
@@ -195,7 +195,7 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
   .wc-step { flex: 1 1 0; }
   .wc-split { grid-template-columns: minmax(0, 1fr); }
   .wc-preview { position: static; order: -1; }
-  .wc-view--shoot { grid-template-columns: minmax(0, 1fr); grid-template-areas: "scenes" "stage" "rec" "hint" "side" "foot"; grid-template-rows: none; }
+  .wc-view--shoot { grid-template-columns: minmax(0, 1fr); grid-template-areas: "scenes" "hint" "stage" "side" "rec" "foot"; grid-template-rows: none; }
   .wc-view--finish { grid-template-columns: minmax(0, 1fr); }
 }
 /* 휴대폰 */
@@ -212,7 +212,7 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 }
 /* 휴대폰 가로(화면이 낮음): 촬영 화면 바로 오른쪽에 녹화 단추 */
 @media (max-height: 520px) and (min-width: 560px) {
-  .wc-view--shoot { grid-template-columns: minmax(0, 1fr) 200px; grid-template-areas: "scenes scenes" "stage rec" "hint side" "foot foot"; grid-template-rows: none; }
+  .wc-view--shoot { grid-template-columns: minmax(0, 1fr) 200px; grid-template-areas: "scenes scenes" "hint hint" "stage side" "stage rec" "foot foot"; grid-template-rows: none; }
   .wc-stage { max-width: calc((100dvh - 118px) * 16 / 9); }
   /* 휴대폰 가로는 화면이 아주 낮아서 위쪽 줄에는 단계 메뉴만 남기고 낮게(단계 메뉴는 그대로 고정) */
   .wc-bar > :not(.wc-steps) { display: none; }
@@ -266,3 +266,17 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
   .wc-step { padding: 0 8px; gap: 4px; }
   .wc-step b { width: 26px; height: 26px; font-size: 15px; }
 }
+
+/* v2.5: 촬영 아래 '다음' 버튼 안내, 완성 탭 단순화(백업 접기) */
+.wc-nextwrap { display: grid; justify-items: end; gap: 2px; }
+.wc-nexthint { font-size: 13px; opacity: .65; }
+.wc-nexthint.is-ok { color: #2b8a3e; opacity: 1; }
+.wc-step.is-locked { opacity: .4; }
+.wc-cliprow--simple { grid-template-columns: minmax(0, 1fr) auto; }
+.wc-backup { margin-top: 4px; border-top: 1px dashed var(--as-bd); padding-top: 8px; }
+.wc-backup summary { cursor: pointer; font: 700 15px var(--as-fh); opacity: .7; }
+.wc-backup summary small { font: 400 12px var(--as-ff); }
+.wc-backup[open] summary { margin-bottom: 8px; }
+.wc-fin__steps [hidden] { display: none; }
+.wc-newhint { font-size: 12px; opacity: .6; }
+.wc-view--shoot .wc-recrow > .wc-rec, .wc-view--shoot .wc-recrow > [data-wc-play] { flex: 1 1 120px; }
