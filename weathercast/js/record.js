@@ -1,8 +1,8 @@
 // 녹화(장면별), 합치기(장면을 이어 한 영상으로 + 크기 줄이기), 태블릿에 저장.
 // 합치기는 장면 영상을 차례로 틀면서 새 캔버스에 다시 녹화한다(서버 없이 기기 안에서). 그래서 영상 길이만큼 시간이 걸린다.
-import { W, H, drawTitleCard, drawEndCard } from "./art.js?v=2.10";
-import { begin, end, avoid, family } from "./guard.js?v=2.10";
-import { qualityOf } from "./data.js?v=2.10";
+import { W, H, drawTitleCard, drawEndCard } from "./art.js?v=3.0";
+import { begin, end, avoid, family } from "./guard.js?v=3.0";
+import { qualityOf } from "./data.js?v=3.0";
 
 // mp4 는 소리가 AAC(mp4a)일 때만 고른다: 소리 형식을 정하지 않은 mp4 는 기기에 따라 소리가 Opus 로 들어가
 // 갤러리 앱에서 소리가 안 나는 일이 있다. 그런 기기는 webm 으로 찍는다. 형식을 아무것도 못 고르는 브라우저(사파리)만 맨 끝의 mp4

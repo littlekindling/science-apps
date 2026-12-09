@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>날씨 뉴스 스튜디오</title>
-  <script src="../shared/ui/js/theme.js?v=2.10"></script>
-  <link rel="stylesheet" href="../shared/ui/css/tokens.css?v=2.10">
-  <link rel="stylesheet" href="../shared/ui/css/components.css?v=2.10">
-  <link rel="stylesheet" href="../shared/ui/css/app-window.css?v=2.10">
-  <link rel="stylesheet" href="css/weathercast.css?v=2.10">
-  <link rel="stylesheet" href="../shared/ui/css/fonts.css?v=2.10">
-  <link rel="stylesheet" href="../shared/ui/css/skin-apple.css?v=2.10">
+  <script src="../shared/ui/js/theme.js?v=3.0"></script>
+  <link rel="stylesheet" href="../shared/ui/css/tokens.css?v=3.0">
+  <link rel="stylesheet" href="../shared/ui/css/components.css?v=3.0">
+  <link rel="stylesheet" href="../shared/ui/css/app-window.css?v=3.0">
+  <link rel="stylesheet" href="css/weathercast.css?v=3.0">
+  <link rel="stylesheet" href="../shared/ui/css/fonts.css?v=3.0">
+  <link rel="stylesheet" href="../shared/ui/css/skin-apple.css?v=3.0">
   <!-- 홈 화면에 추가(앱 아이콘) + 오프라인 저장(sw.js, js/offline.js) -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icon-192.png">
   <link rel="apple-touch-icon" href="img/icon-192.png">
   <link rel="preload" href="../shared/ui/fonts/CookieRun-Black.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../shared/ui/fonts/CookieRun-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="../shared/ui/js/ui.js?v=2.10" defer></script>
+  <script src="../shared/ui/js/ui.js?v=3.0" defer></script>
   <script>
     /* 앱 설치: 크롬이 "설치할 수 있어요"를 알려 주면 잡아 두었다가 '앱으로 설치' 단추로 띄운다(js/boot.js) */
     addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__wcInstall = e; document.dispatchEvent(new Event("wc:installable")); });
   </script>
-  <script type="module" src="js/boot.js?v=2.10"></script>
+  <script type="module" src="js/boot.js?v=3.0"></script>
   <script>
     /* 오래된 브라우저 안내: 앱 코드를 못 읽는 브라우저는 "불러오는 중"에서 멈추므로 10초 뒤 안내를 보여 준다 */
     setTimeout(function () {
@@ -38,7 +38,7 @@
   <!-- 앱 자체 메뉴(쌤허브 메뉴 없음): 앱 이름 · 단계 1~5 · 앱으로 설치 · 학생 초대(교사에게만). 위쪽은 고정, 아래 내용만 스크롤 -->
   <header class="ss-appbar wc-bar">
     <span class="ss-appbar__name"><img class="wc-logo" src="img/icon-192.png" alt="" width="26" height="26">날씨 뉴스 스튜디오</span>
-    <span class="ss-badge wc-ver">v2.10</span>
+    <span class="ss-badge wc-ver">v3.0</span>
     <nav class="wc-steps" data-wc-steps hidden aria-label="만드는 순서">
       <button type="button" class="wc-step" data-go="setup"><b>1</b><span><i class="wc-sl">장면1 </i>오프닝</span></button>
       <button type="button" class="wc-step" data-go="forecast"><b>2</b><span><i class="wc-sl">장면2 </i>날씨예보</span></button>

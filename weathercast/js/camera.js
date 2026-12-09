@@ -30,13 +30,14 @@ export class Camera {
     let stream;
     if (!this.audio) {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video, audio: { echoCancellation: true, noiseSuppression: true } });
+        stream = await navigator.mediaDevices.getUserMedia({ video, audio: MIC });
       } catch (e) {
         if (e?.name === "NotAllowedError" || e?.name === "NotFoundError" || e?.name === "NotReadableError" || e?.name === "OverconstrainedError") {
           stream = await navigator.mediaDevices.getUserMedia({ video }).catch((e2) => { throw tag(e2); });
         } else throw tag(e);
       }
-      this.audio = stream.getAudioTracks()[0] || null;
+      this.rawAudio = stream.getAudioTracks()[0] || null;
+      this.audio = this.rawAudio ? boost(this, this.rawAudio) : null;   // 녹화·마이크 막대는 키운 소리를 쓴다
       this.hasMic = !!this.audio;
     } else {
       // 안드로이드는 켜진 카메라를 먼저 꺼야 다른 카메라(앞↔뒤)가 켜지는 기기가 많다
@@ -56,7 +57,33 @@ export class Camera {
     return this;
   }
   stopVideo() { this.stream?.getTracks().forEach((t) => t.stop()); this.stream = null; }
-  close() { this.stopVideo(); this.audio?.stop(); this.audio = null; this.hasMic = false; }
+  close() { this.stopVideo(); this.audio?.stop(); this.rawAudio?.stop(); this.audio = this.rawAudio = null; this.hasMic = false; this.actx?.close().catch(() => {}); this.actx = null; }
+  /** 소리 처리기는 사용자가 화면을 누른 뒤에야 돌아가는 기기가 있어서, 누를 때마다 깨운다 */
+  resumeAudio() { if (this.actx?.state === "suspended") this.actx.resume().catch(() => {}); }
+}
+/* v3.0 마이크: 잡음 제거 켬(교실 밖 촬영), 에코 제거 끔(녹화 중 스피커 소리가 없어 필요 없고 목소리를 작게 만들 때가 많음),
+   자동 음량 켬. 되돌리기: MIC 를 { echoCancellation: true, noiseSuppression: true } 로, BOOST 를 1 로 */
+const MIC = { echoCancellation: false, noiseSuppression: true, autoGainControl: true };
+const BOOST = 2.5;   // 소리 키우는 배수(큰 소리는 압축기가 눌러 찢어지지 않게)
+function boost(cam, track) {
+  if (BOOST === 1 || !window.AudioContext) return track;
+  try {
+    const actx = cam.actx || (cam.actx = new AudioContext());
+    const src = actx.createMediaStreamSource(new MediaStream([track]));
+    const comp = actx.createDynamicsCompressor();
+    comp.threshold.value = -28; comp.knee.value = 20; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
+    const gain = actx.createGain(); gain.gain.value = BOOST;
+    const lim = actx.createDynamicsCompressor();   // 마지막 안전장치(찢어짐 방지)
+    lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.1;
+    const dest = actx.createMediaStreamDestination();
+    src.connect(comp); comp.connect(gain); gain.connect(lim); lim.connect(dest);
+    const out = dest.stream.getAudioTracks()[0];
+    if (!out) return track;
+    const wake = () => cam.resumeAudio();
+    ["pointerdown", "keydown", "touchstart"].forEach((ev) => document.addEventListener(ev, wake, { passive: true }));
+    cam.resumeAudio();
+    return out;
+  } catch { return track; }
 }
 // 브라우저 오류(DOMException)의 code 는 바꿀 수 없어서, 새 오류에 kind 로 종류를 담는다
 const tag = (e) => {
