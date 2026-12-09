@@ -1,6 +1,6 @@
 // 무대: 배경 + 사람(카메라) + 방송 자막을 한 캔버스(화질에 따라 640×360~1920×1080)에 그린다. 녹화는 이 캔버스를 그대로 찍는다.
-import { W, H, rr, drawStreet, drawPhoto, drawLowerThird, drawCaption, drawInterviewCaption, drawHeadline, CAPTION_Y, font, fitText } from "./art.js?v=2.8";
-import { drawNewsroom, drawForecast, logo, liveTag } from "./broadcast.js?v=2.8";
+import { W, H, rr, drawStreet, drawPhoto, drawLowerThird, drawCaption, drawInterviewCaption, drawHeadline, CAPTION_Y, font, fitText } from "./art.js?v=2.10";
+import { drawNewsroom, drawForecast, logo, liveTag } from "./broadcast.js?v=2.10";
 
 const POS = { left: 0.27, center: 0.5, right: 0.73 };
 // 카메라 화면 높이 ÷ 영상 높이. 보통(1)은 카메라 화면이 영상 위아래에 꼭 맞고, 크게는 아래쪽이 화면 밖으로 나간다
@@ -94,7 +94,7 @@ export function drawScene(ctx, scene, st, t, cache, photos, person, capT = t) { 
     liveTag(ctx, "");
     logo(ctx, st.setup.news);
     if (iv.reporter) reporterTag(ctx, iv.reporter);
-    drawInterviewCaption(ctx, iv.citizen, ["시민", fc.region].filter(Boolean).join(" · "), capText);
+    drawInterviewCaption(ctx, iv.citizen, String(fc.region || "").trim() === "." ? "" : fc.region, capText);
   }
 }
 
@@ -102,9 +102,9 @@ function reporterTag(ctx, name) {
   ctx.save();
   const text = `현장 연결 · ${name} 기자`;
   ctx.font = font(700, 24);
-  const w = Math.min(520, ctx.measureText(text).width + 40);
-  rr(ctx, 32, 98, w, 44, 22); ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fill();
+  const w = Math.min(520, ctx.measureText(text).width + 40), x = W - 32 - w;   // 오른쪽 위(로고 아래): 시민 이름표(왼쪽 아래)와 헷갈리지 않게
+  rr(ctx, x, 98, w, 44, 22); ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fill();
   ctx.fillStyle = "#fff"; ctx.textBaseline = "middle";
-  fitText(ctx, text, 52, 121, w - 40, 24, 700);
+  fitText(ctx, text, x + 20, 121, w - 40, 24, 700);
   ctx.restore();
 }

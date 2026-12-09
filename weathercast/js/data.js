@@ -112,7 +112,7 @@ export function cleanState(raw) {
       feel: num(f.feel, -50, 60), rain: num(f.rain, 0, 999), humid: num(f.humid, 0, 100),
       wind: pick(f.wind, WIND, "약함"), cloud: pick(f.cloud, CLOUD, "맑음"), dust: pick(f.dust, DUST, "보통"),
       tweather: pick(f.tweather, WIDS, "partly"), ttmin: num(f.ttmin, -40, 50), ttmax: num(f.ttmax, -40, 50),
-      tfeel: num(f.tfeel, -50, 60), train: num(f.train, 0, 999), thumid: num(f.thumid, 0, 100),
+      tfeel: num(f.tfeel, -50, 60), train: num(f.train, 0, 100), thumid: num(f.thumid, 0, 100),
       twind: pick(f.twind, WIND, "약함"), tcloud: pick(f.tcloud, CLOUD, "맑음"), tdust: pick(f.tdust, DUST, "보통"),
       sci: str(f.sci, MAX.sci), tip: str(f.tip, MAX.tip),
       bg: "auto",   // 내 사진 배경은 쓰지 않음

@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>날씨 뉴스 스튜디오</title>
-  <script src="../shared/ui/js/theme.js?v=2.8"></script>
-  <link rel="stylesheet" href="../shared/ui/css/tokens.css?v=2.8">
-  <link rel="stylesheet" href="../shared/ui/css/components.css?v=2.8">
-  <link rel="stylesheet" href="../shared/ui/css/app-window.css?v=2.8">
-  <link rel="stylesheet" href="css/weathercast.css?v=2.8">
-  <link rel="stylesheet" href="../shared/ui/css/fonts.css?v=2.8">
-  <link rel="stylesheet" href="../shared/ui/css/skin-apple.css?v=2.8">
+  <script src="../shared/ui/js/theme.js?v=2.10"></script>
+  <link rel="stylesheet" href="../shared/ui/css/tokens.css?v=2.10">
+  <link rel="stylesheet" href="../shared/ui/css/components.css?v=2.10">
+  <link rel="stylesheet" href="../shared/ui/css/app-window.css?v=2.10">
+  <link rel="stylesheet" href="css/weathercast.css?v=2.10">
+  <link rel="stylesheet" href="../shared/ui/css/fonts.css?v=2.10">
+  <link rel="stylesheet" href="../shared/ui/css/skin-apple.css?v=2.10">
   <!-- 홈 화면에 추가(앱 아이콘) + 오프라인 저장(sw.js, js/offline.js) -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icon-192.png">
   <link rel="apple-touch-icon" href="img/icon-192.png">
   <link rel="preload" href="../shared/ui/fonts/CookieRun-Black.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../shared/ui/fonts/CookieRun-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="../shared/ui/js/ui.js?v=2.8" defer></script>
+  <script src="../shared/ui/js/ui.js?v=2.10" defer></script>
   <script>
     /* 앱 설치: 크롬이 "설치할 수 있어요"를 알려 주면 잡아 두었다가 '앱으로 설치' 단추로 띄운다(js/boot.js) */
     addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__wcInstall = e; document.dispatchEvent(new Event("wc:installable")); });
   </script>
-  <script type="module" src="js/boot.js?v=2.8"></script>
+  <script type="module" src="js/boot.js?v=2.10"></script>
   <script>
     /* 오래된 브라우저 안내: 앱 코드를 못 읽는 브라우저는 "불러오는 중"에서 멈추므로 10초 뒤 안내를 보여 준다 */
     setTimeout(function () {
@@ -38,7 +38,7 @@
   <!-- 앱 자체 메뉴(쌤허브 메뉴 없음): 앱 이름 · 단계 1~5 · 앱으로 설치 · 학생 초대(교사에게만). 위쪽은 고정, 아래 내용만 스크롤 -->
   <header class="ss-appbar wc-bar">
     <span class="ss-appbar__name"><img class="wc-logo" src="img/icon-192.png" alt="" width="26" height="26">날씨 뉴스 스튜디오</span>
-    <span class="ss-badge wc-ver">v2.8</span>
+    <span class="ss-badge wc-ver">v2.10</span>
     <nav class="wc-steps" data-wc-steps hidden aria-label="만드는 순서">
       <button type="button" class="wc-step" data-go="setup"><b>1</b><span><i class="wc-sl">장면1 </i>오프닝</span></button>
       <button type="button" class="wc-step" data-go="forecast"><b>2</b><span><i class="wc-sl">장면2 </i>날씨예보</span></button>
@@ -136,17 +136,17 @@
           <div class="wc-survey" role="group" aria-label="날씨 조사표">
             <span class="wc-survey__h">항목</span><span class="wc-survey__h" data-wc-d1>오늘</span><span class="wc-survey__h" data-wc-d2>내일</span>
             <span class="wc-survey__k">최저 기온(℃)</span>
-            <label class="wc-survey__c"><span class="wc-sr">오늘 최저 기온(℃)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.tmin" placeholder="-2"></label>
-            <label class="wc-survey__c"><span class="wc-sr">내일 최저 기온(℃)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.ttmin" placeholder="1"></label>
+            <label class="wc-survey__c"><span class="wc-sr">오늘 최저 기온(℃)</span><input class="ss-input" type="text" maxlength="6" data-f="forecast.tmin" placeholder="-2"></label>
+            <label class="wc-survey__c"><span class="wc-sr">내일 최저 기온(℃)</span><input class="ss-input" type="text" maxlength="6" data-f="forecast.ttmin" placeholder="1"></label>
             <span class="wc-survey__k">최고 기온(℃)</span>
-            <label class="wc-survey__c"><span class="wc-sr">오늘 최고 기온(℃)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.tmax" placeholder="8"></label>
-            <label class="wc-survey__c"><span class="wc-sr">내일 최고 기온(℃)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.ttmax" placeholder="9"></label>
+            <label class="wc-survey__c"><span class="wc-sr">오늘 최고 기온(℃)</span><input class="ss-input" type="text" maxlength="6" data-f="forecast.tmax" placeholder="8"></label>
+            <label class="wc-survey__c"><span class="wc-sr">내일 최고 기온(℃)</span><input class="ss-input" type="text" maxlength="6" data-f="forecast.ttmax" placeholder="9"></label>
             <span class="wc-survey__k">체감온도(℃)</span>
-            <label class="wc-survey__c"><span class="wc-sr">오늘 체감온도(℃)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.feel" placeholder="-5"></label>
-            <label class="wc-survey__c"><span class="wc-sr">내일 체감온도(℃)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.tfeel" placeholder="0"></label>
-            <span class="wc-survey__k">강수량(mm)</span>
+            <label class="wc-survey__c"><span class="wc-sr">오늘 체감온도(℃)</span><input class="ss-input" type="text" maxlength="6" data-f="forecast.feel" placeholder="-5"></label>
+            <label class="wc-survey__c"><span class="wc-sr">내일 체감온도(℃)</span><input class="ss-input" type="text" maxlength="6" data-f="forecast.tfeel" placeholder="0"></label>
+            <span class="wc-survey__k">강수량(mm, %)</span>
             <label class="wc-survey__c"><span class="wc-sr">오늘 강수량(mm)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.rain" placeholder="0"></label>
-            <label class="wc-survey__c"><span class="wc-sr">내일 강수량(mm)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.train" placeholder="5"></label>
+            <label class="wc-survey__c"><span class="wc-sr">내일 강수확률(%)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.train" placeholder="60"></label>
             <span class="wc-survey__k">습도(%)</span>
             <label class="wc-survey__c"><span class="wc-sr">오늘 습도(%)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.humid" placeholder="45"></label>
             <label class="wc-survey__c"><span class="wc-sr">내일 습도(%)</span><input class="ss-input" type="text" inputmode="decimal" maxlength="6" data-f="forecast.thumid" placeholder="80"></label>
@@ -187,7 +187,7 @@
               <div class="wc-chips wc-chips--street" data-wc-street></div></fieldset>
             <fieldset class="wc-set" data-wc-effect-set hidden><legend class="ss-label">사진 위 날씨 효과</legend>
               <div class="wc-chips" data-wc-effect></div></fieldset>
-            <label class="wc-field wc-capfield"><span class="ss-label">📺 인터뷰 자막 <small>(시민이 한 말 · 없어도 돼요)</small></span>
+            <label class="wc-field wc-capfield"><span class="ss-label">📺 인터뷰 자막 <small>(시민이 한 말 중 한 문장 · 없어도 돼요)</small></span>
               <input class="ss-input ss-input--lg" data-wc-cap="interview" maxlength="40" placeholder="예: 비가 온다고 해서 우산을 챙겨 나왔어요." autocomplete="off"></label>
           </div>
           <figure class="wc-preview">

@@ -2,7 +2,7 @@
 // 사진 파일 없이 모두 직접 그린다(저작권 걱정 없음, 비·눈·안개가 실제로 움직임).
 // 여기 색 값은 화면 틀이 아니라 영상 속 "꾸미기"(배경 그림)다 — CLAUDE.md 의 꾸미기 전용 파일 예외.
 // 모든 함수는 1280×720 좌표로 그린다(작은 화면은 호출하는 쪽에서 ctx.scale).
-import { weatherLabel, dateLabel, newsLabel } from "./data.js?v=2.8";
+import { weatherLabel, dateLabel, newsLabel } from "./data.js?v=2.10";
 
 export const W = 1280, H = 720;
 const FAMILY = '"CookieRun", "Pretendard", "Noto Sans KR", system-ui, sans-serif';
@@ -602,16 +602,20 @@ export function drawInterviewCaption(ctx, name, sub, text) {
   const L = lines.slice(0, 2), lh = 46, bh = L.length ? L.length * lh + 26 : 0, top = by - bh;
   ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
   if (bh) { ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.fillRect(x, top, w, bh); }
-  // 이름표: 파란 칸(이름) + 옅은 칸(시민 · 지역), 상자 왼쪽 위에 딱 붙임
-  ctx.font = nfont(900, 30); const nw = ctx.measureText(n || "시민").width + 40;
+  // 이름표: [시민](빨간 작은 칸) │ 이름(파란 칸) │ 지역(옅은 칸) — 말 자막 상자 왼쪽 위에 딱 붙임
+  ctx.font = nfont(800, 22); const rw = ctx.measureText("시민").width + 26;
+  ctx.font = nfont(900, 30); const nw = n ? ctx.measureText(n).width + 40 : 0;
   ctx.font = nfont(700, 24); const sw = sub ? ctx.measureText(sub).width + 32 : 0;
   const th = 46, ty = top - th;
-  ctx.fillStyle = "#1f5fd0"; ctx.fillRect(x, ty, nw, th);
-  if (sw) { ctx.fillStyle = "rgba(232,238,246,.97)"; ctx.fillRect(x + nw, ty, sw, th); }
+  ctx.fillStyle = "#d0e4ff"; ctx.fillRect(x, ty, rw, th);   // [시민] 칸: 이름 칸과 같은 파랑 계열(하늘색)
+  if (nw) { ctx.fillStyle = "#1f5fd0"; ctx.fillRect(x + rw, ty, nw, th); }
+  if (sw) { ctx.fillStyle = "rgba(232,238,246,.97)"; ctx.fillRect(x + rw + nw, ty, sw, th); }
   ctx.shadowColor = "transparent";
   ctx.textAlign = "left";
-  ctx.fillStyle = "#ffffff"; ctx.font = nfont(900, 30); ctx.fillText(n || "시민", x + 20, ty + th / 2 + 1);
-  if (sw) { ctx.fillStyle = "#33415c"; ctx.font = nfont(700, 24); ctx.fillText(sub, x + nw + 16, ty + th / 2 + 1); }
+  ctx.fillStyle = "#1f5fd0"; ctx.font = nfont(800, 22); ctx.fillText("시민", x + 13, ty + th / 2 + 1);
+  ctx.fillStyle = "#ffffff";
+  if (n) { ctx.font = nfont(900, 30); ctx.fillText(n, x + rw + 20, ty + th / 2 + 1); }
+  if (sw) { ctx.fillStyle = "#33415c"; ctx.font = nfont(700, 24); ctx.fillText(sub, x + rw + nw + 16, ty + th / 2 + 1); }
   ctx.fillStyle = "#111111"; ctx.font = nfont(800, 34);
   L.forEach((ln, i) => ctx.fillText(ln, x + 28, top + 13 + lh * i + lh / 2));
   ctx.restore();
