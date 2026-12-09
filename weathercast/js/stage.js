@@ -1,6 +1,6 @@
 // 무대: 배경 + 사람(카메라) + 방송 자막을 한 캔버스(화질에 따라 640×360~1920×1080)에 그린다. 녹화는 이 캔버스를 그대로 찍는다.
-import { W, H, rr, drawStreet, drawPhoto, drawLowerThird, drawCaption, CAPTION_Y, font, fitText } from "./art.js?v=2.7";
-import { drawNewsroom, drawForecast, logo, liveTag } from "./broadcast.js?v=2.7";
+import { W, H, rr, drawStreet, drawPhoto, drawLowerThird, drawCaption, drawInterviewCaption, drawHeadline, CAPTION_Y, font, fitText } from "./art.js?v=2.8";
+import { drawNewsroom, drawForecast, logo, liveTag } from "./broadcast.js?v=2.8";
 
 const POS = { left: 0.27, center: 0.5, right: 0.73 };
 // 카메라 화면 높이 ÷ 영상 높이. 보통(1)은 카메라 화면이 영상 위아래에 꼭 맞고, 크게는 아래쪽이 화면 밖으로 나간다
@@ -76,17 +76,16 @@ export class Stage {
 export function drawScene(ctx, scene, st, t, cache, photos, person, capT = t) {   // capT: 자막 시간(처음부터 흐른 초)
   const fc = st.forecast, ph = photos || {};
   // 자막이 아래에 있으면 이름표를 자막 띠 위로 올린다(겹치지 않게)
-  const capText = st.captions[scene], capLow = !!String(capText || "").trim() && st.captionPos === "bottom";
+  const capText = scene === "board" ? "" : st.captions[scene], capLow = !!String(capText || "").trim() && st.captionPos === "bottom";
   const ltY = capLow ? CAPTION_Y.bottom - 120 : 540;
   const caption = () => drawCaption(ctx, capText, capT, st.captionPos, st.captionMode, st.captionTag);
   if (scene === "studio") {
     drawNewsroom(ctx, st.setup.studio, st, person, cache, st.setup.bg === "photo" ? ph.studio : null);
     drawLowerThird(ctx, "아나운서", st.setup.anchor, "#0071e3", ltY);
-    caption();
+    drawHeadline(ctx, capText, capT, st.captionPos, st.captionMode);
   } else if (scene === "board") {
     drawForecast(ctx, st, t, person, cache, fc.bg === "photo" ? ph.board : null, capLow);
-    drawLowerThird(ctx, "기상캐스터", st.setup.caster, "#0a84ff", ltY, "right");
-    caption();
+    drawLowerThird(ctx, "기상캐스터", st.setup.caster, "#0a84ff", 540, "right");   // 장면 2는 자막 없음(과학 한 줄·꿀팁이 대신)
   } else {
     const iv = st.interview, photo = ph.interview;
     if (iv.bg === "photo" && photo) drawPhoto(ctx, photo, iv.effect, t);
@@ -95,8 +94,7 @@ export function drawScene(ctx, scene, st, t, cache, photos, person, capT = t) { 
     liveTag(ctx, "");
     logo(ctx, st.setup.news);
     if (iv.reporter) reporterTag(ctx, iv.reporter);
-    drawLowerThird(ctx, "시민", iv.citizen, "#ff2d55", ltY);
-    caption();
+    drawInterviewCaption(ctx, iv.citizen, ["시민", fc.region].filter(Boolean).join(" · "), capText);
   }
 }
 

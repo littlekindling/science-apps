@@ -90,6 +90,7 @@ export function defaultState() {
 
 const str = (v, n) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").slice(0, n);
 const num = (v, lo, hi) => {
+  if (String(v ?? "").trim() === ".") return ".";   // 모르는 칸 표시(화면에는 "-")
   if (v === "" || v == null) return "";
   const x = Math.round(Number(v));
   return Number.isFinite(x) ? String(Math.min(hi, Math.max(lo, x))) : "";

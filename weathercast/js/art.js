@@ -2,11 +2,14 @@
 // 사진 파일 없이 모두 직접 그린다(저작권 걱정 없음, 비·눈·안개가 실제로 움직임).
 // 여기 색 값은 화면 틀이 아니라 영상 속 "꾸미기"(배경 그림)다 — CLAUDE.md 의 꾸미기 전용 파일 예외.
 // 모든 함수는 1280×720 좌표로 그린다(작은 화면은 호출하는 쪽에서 ctx.scale).
-import { weatherLabel, dateLabel, newsLabel } from "./data.js?v=2.7";
+import { weatherLabel, dateLabel, newsLabel } from "./data.js?v=2.8";
 
 export const W = 1280, H = 720;
 const FAMILY = '"CookieRun", "Pretendard", "Noto Sans KR", system-ui, sans-serif';
 export const font = (weight, size) => `${weight} ${size}px ${FAMILY}`;
+/** 방송 자막용 고딕체(태블릿 기본 고딕으로 그려져 인터넷 없이도 됨) */
+export const NEWS_FAMILY = '"Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+export const nfont = (weight, size) => `${weight} ${size}px ${NEWS_FAMILY}`;
 const TAU = Math.PI * 2;
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -139,6 +142,7 @@ export function drawIcon(ctx, id, x, y, s, t = 0) {
 
 /** 아래 왼쪽 이름표: 작은 꼬리표(역할) + 이름 */
 export function drawLowerThird(ctx, tag, name, color = "#0071e3", y = 540, x = 40) {
+  if (String(name ?? "").trim() === ".") name = "";   // 모르는 칸 표시
   if (!name && !tag) return;
   ctx.save();
   ctx.textBaseline = "middle";
@@ -186,7 +190,7 @@ export function drawCaption(ctx, text, t = 0, pos = "bottom", mode = "stop", tag
     const k = (t % cycle) * CAPTION_SPEED;
     if (k <= travel) ctx.fillText(s, tx + tw - k, y + h / 2 + 2);
   } else {
-    fitText(ctx, s, tx + 22, y + h / 2 + 2, tw - 44, 36, 900, "left", 20);
+    ctx.textAlign = "center"; fitText(ctx, s, tx + tw / 2, y + h / 2 + 2, tw - 44, 36, 900, "center", 20);
   }
   ctx.restore();
 }
@@ -582,4 +586,56 @@ function cached(cache, key, paint) {
     cache.set(key, c);
   }
   return c;
+}
+
+/** 인터뷰 자막: 이름표(이름 + 시민 · 지역)가 흰 말 자막 상자 위에 붙어 한 덩어리로 보인다 */
+export function drawInterviewCaption(ctx, name, sub, text) {
+  let s = String(text || "").trim(), n = String(name || "").trim();
+  if (n === ".") n = "";
+  if (!s && !n) return;
+  const x = 90, w = W - 180, by = 690;
+  ctx.save(); ctx.textBaseline = "middle";
+  // 말 자막 상자(아래에서 위로 쌓기): 1~2줄
+  ctx.font = nfont(800, 34);
+  const lines = [];
+  if (s) { let cur = ""; for (const ch of s) { if (ctx.measureText(cur + ch).width > w - 56) { lines.push(cur); cur = ch; } else cur += ch; } if (cur) lines.push(cur); }
+  const L = lines.slice(0, 2), lh = 46, bh = L.length ? L.length * lh + 26 : 0, top = by - bh;
+  ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+  if (bh) { ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.fillRect(x, top, w, bh); }
+  // 이름표: 파란 칸(이름) + 옅은 칸(시민 · 지역), 상자 왼쪽 위에 딱 붙임
+  ctx.font = nfont(900, 30); const nw = ctx.measureText(n || "시민").width + 40;
+  ctx.font = nfont(700, 24); const sw = sub ? ctx.measureText(sub).width + 32 : 0;
+  const th = 46, ty = top - th;
+  ctx.fillStyle = "#1f5fd0"; ctx.fillRect(x, ty, nw, th);
+  if (sw) { ctx.fillStyle = "rgba(232,238,246,.97)"; ctx.fillRect(x + nw, ty, sw, th); }
+  ctx.shadowColor = "transparent";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#ffffff"; ctx.font = nfont(900, 30); ctx.fillText(n || "시민", x + 20, ty + th / 2 + 1);
+  if (sw) { ctx.fillStyle = "#33415c"; ctx.font = nfont(700, 24); ctx.fillText(sub, x + nw + 16, ty + th / 2 + 1); }
+  ctx.fillStyle = "#111111"; ctx.font = nfont(800, 34);
+  L.forEach((ln, i) => ctx.fillText(ln, x + 28, top + 13 + lh * i + lh / 2));
+  ctx.restore();
+}
+
+/** 오프닝 헤드라인 자막: 진한 빨간 띠 + 흰 고딕 굵은 글씨(가운데). mode flow = 오른쪽→왼쪽 흐르기 */
+export function drawHeadline(ctx, text, t = 0, pos = "bottom", mode = "stop") {
+  const s = String(text || "").trim();
+  if (!s) return;
+  const x = 90, w = W - 180, h = 72, y = (CAPTION_Y[pos] ?? CAPTION_Y.bottom) - 6;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+  ctx.fillStyle = lin(ctx, 0, y, 0, y + h, ["#9a1c1c", "#6f1010"]); ctx.fillRect(x, y, w, h);
+  ctx.shadowColor = "transparent";
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = "#ffffff"; ctx.textBaseline = "middle";
+  if (mode === "flow") {
+    ctx.font = nfont(800, 40); ctx.textAlign = "left";
+    const tw = ctx.measureText(s).width, travel = w + tw, cycle = travel / CAPTION_SPEED + 1, k = (t % cycle) * CAPTION_SPEED;
+    if (k <= travel) ctx.fillText(s, x + w - k, y + h / 2 + 1);
+  } else {
+    let z = 40; ctx.font = nfont(800, z);
+    while (z > 22 && ctx.measureText(s).width > w - 60) { z -= 2; ctx.font = nfont(800, z); }
+    ctx.textAlign = "center"; ctx.fillText(s, x + w / 2, y + h / 2 + 1);
+  }
+  ctx.restore();
 }

@@ -246,10 +246,14 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 .wc-fill { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; font: 800 12px/1 system-ui, sans-serif; font-style: normal; color: #fff; background: #f08c00; }
 .wc-fill.is-done { background: #2b8a3e; }
 /* 촬영·완성 탭은 빨간색 */
-.wc-step[data-go="shoot"], .wc-step[data-go="finish"] { color: #c92a2a; border-color: #ffc9c9; }
-.wc-step[data-go="shoot"] b, .wc-step[data-go="finish"] b { background: #ffe3e3; color: #c92a2a; }
-.wc-step[data-go="shoot"][aria-current], .wc-step[data-go="finish"][aria-current] { background: #e03131; border-color: #e03131; color: #fff; }
-.wc-step[data-go="shoot"][aria-current] b, .wc-step[data-go="finish"][aria-current] b { background: #fff; color: #e03131; }
+.wc-step[data-go="shoot"] { color: #c92a2a; border-color: #ffc9c9; }
+.wc-step[data-go="shoot"] b { background: #ffe3e3; color: #c92a2a; }
+.wc-step[data-go="shoot"][aria-current] { background: #e03131; border-color: #e03131; color: #fff; }
+.wc-step[data-go="shoot"][aria-current] b { background: #fff; color: #e03131; }
+.wc-step[data-go="finish"] { color: #2b8a3e; border-color: #b2f2bb; }
+.wc-step[data-go="finish"] b { background: #d3f9d8; color: #2b8a3e; }
+.wc-step[data-go="finish"][aria-current] { background: #2b8a3e; border-color: #2b8a3e; color: #fff; }
+.wc-step[data-go="finish"][aria-current] b { background: #fff; color: #2b8a3e; }
 
 /* v2.4: 좁은 가로 화면(태블릿)에서 탭 이름을 짧게, 넘치면 옆으로 밀기 */
 .wc-sl { font-style: normal; }
@@ -285,3 +289,11 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 .wc-logo { width: 26px; height: 26px; border-radius: 6px; margin-right: 8px; vertical-align: -6px; flex-shrink: 0; }
 .wc-date--auto { pointer-events: none; color: inherit; font-weight: 400; padding: 6px 10px; background: var(--ss-field, #f1f3f5); }
 .wc-fin__foot { grid-column: 1 / -1; }
+/* v2.8 */
+.wc-gh { font: 700 15px var(--as-fh, inherit); margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--as-bd, #dee2e6); }
+.wc-group > .wc-gh:first-child, .wc-controls > .wc-group:first-child > .wc-gh { border-top: none; padding-top: 0; margin-top: 0; }
+.wc-group { display: contents; }
+.wc-group[hidden] { display: none; }
+.wc-cap-none { font-size: 13px; opacity: .6; margin: 0 0 4px; }
+.wc-capfield small { font-weight: 400; opacity: .6; }
+.wc-view[data-view="setup"] .wc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }

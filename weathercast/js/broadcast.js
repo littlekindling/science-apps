@@ -1,8 +1,8 @@
 // 실제 방송처럼 보이는 화면: 장면 1 뉴스룸(점 세계 지도 벽 + 넓은 앵커 데스크, 5가지 색)과
 // 장면 2 날씨 예보(왼쪽 날씨 표 + 날씨에 따라 바뀌는 흐릿한 사진 느낌 배경). 2026-11 교사가 고른 시안 A(뉴스룸)·B(날씨 예보).
 // 여기 색 값은 영상 속 꾸미기(배경 그림)다 — CLAUDE.md 의 꾸미기 전용 파일 예외.
-import { W, H, rr, font, fitText, lin, drawIcon, layer, drawPhoto, DUST_COLOR } from "./art.js?v=2.7";
-import { weatherLabel, newsLabel } from "./data.js?v=2.7";
+import { W, H, rr, font, fitText, lin, drawIcon, layer, drawPhoto, DUST_COLOR } from "./art.js?v=2.8";
+import { weatherLabel, newsLabel } from "./data.js?v=2.8";
 
 const TAU = Math.PI * 2;
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -210,7 +210,8 @@ function tempPair(ctx, x, y, a, b, size = 48) {
 function forecastTable(ctx, st, t) {
   const f = st.forecast, x = 36, y = 72, w = 600, kw = 150;
   const cw = (w - kw) / 2, c1 = x + kw + cw / 2, c2 = x + kw + cw * 1.5;   // 오늘·내일 칸 가운데
-  const dash = (v, unit = "") => (v === "" || v == null ? "-" : `${v}${unit}`);
+  // 빈칸·'.'(모르는 칸) → "-", 강수량 0 → "-"(기상청 표기)
+  const dash = (v, unit = "", zeroDash = false) => { const s = String(v ?? "").trim(); return s === "" || s === "." || (zeroDash && Number(s) === 0) ? "-" : `${s}${unit}`; };
   ctx.save();
   ctx.textBaseline = "middle";
   // 머리줄: 지역 | 오늘 (날짜) | 내일 (날짜)
@@ -238,7 +239,7 @@ function forecastTable(ctx, st, t) {
   const rows = [
     ["기온", null, null],
     ["체감온도", [dash(f.feel, "°"), "#fff"], [dash(f.tfeel, "°"), "#fff"]],
-    ["강수량", [dash(f.rain, "mm"), "#fff"], [dash(f.train, "mm"), "#fff"]],
+    ["강수량", [dash(f.rain, "mm", true), "#fff"], [dash(f.train, "mm", true), "#fff"]],
     ["습도", [dash(f.humid, "%"), "#fff"], [dash(f.thumid, "%"), "#fff"]],
     ["바람", [f.wind, "#fff"], [f.twind, "#fff"]],
     ["구름의 양", [f.cloud, "#fff"], [f.tcloud, "#fff"]],
@@ -265,17 +266,19 @@ function forecastTable(ctx, st, t) {
     ctx.fillStyle = ink; fitText(ctx, text, x + 92, by + 26, w - 106, 23, 900, "left", 15);
     by += 54;
   };
-  if (f.sci) bar("과학", f.sci, "rgba(224,242,255,.95)", "#0a84ff", "#06264d");
-  if (f.tip) bar("꿀팁", f.tip, "rgba(255,214,10,.95)", "#b8860b", "#3a2a00");
+  const real = (v) => { const s = String(v ?? "").trim(); return s !== "" && s !== "."; };
+  if (real(f.sci)) bar("과학", f.sci, "rgba(224,242,255,.95)", "#0a84ff", "#06264d");
+  if (real(f.tip)) bar("꿀팁", f.tip, "rgba(255,214,10,.95)", "#b8860b", "#3a2a00");
   ctx.restore();
 }
 
 /** 기온 한 칸: 최저(파랑) / 최고(노랑) */
 function tempMini(ctx, cx, cy, a, b) {
   ctx.save(); ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.font = font(900, 26);
-  ctx.fillStyle = "#7cc8ff"; ctx.fillText(a === "" ? "-" : `${a}°`, cx - 46, cy);
+  const nd = (v) => { const s = String(v ?? "").trim(); return s === "" || s === "."; };
+  ctx.fillStyle = "#7cc8ff"; ctx.fillText(nd(a) ? "-" : `${a}°`, cx - 46, cy);
   ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.font = font(700, 18); ctx.fillText("/", cx, cy);
-  ctx.fillStyle = "#ffd94a"; ctx.font = font(900, 26); ctx.fillText(b === "" ? "-" : `${b}°`, cx + 46, cy);
+  ctx.fillStyle = "#ffd94a"; ctx.font = font(900, 26); ctx.fillText(nd(b) ? "-" : `${b}°`, cx + 46, cy);
   ctx.restore();
 }
 

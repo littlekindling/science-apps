@@ -1,13 +1,13 @@
 // 날씨 뉴스 스튜디오(원작: 기상캐스터 스튜디오) 화면 흐름: 1 방송 준비 → 2 날씨 자료 → 3 시민 인터뷰 → 4 촬영 → 5 완성(합치기·저장).
 // 학생·교사가 입력한 글은 캔버스 그림과 textContent 로만 쓴다(innerHTML 사용 안 함).
-import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.7";
-import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.7";
-import { drawNewsroom } from "./broadcast.js?v=2.7";
-import { Camera, Cutout } from "./camera.js?v=2.7";
-import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.7";
-import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.7";
-import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.7";
-import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.7";
+import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.8";
+import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.8";
+import { drawNewsroom } from "./broadcast.js?v=2.8";
+import { Camera, Cutout } from "./camera.js?v=2.8";
+import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.8";
+import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.8";
+import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.8";
+import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.8";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -228,6 +228,19 @@ export async function startApp(ctx = {}) {
       badge.textContent = done ? "✔" : `${n}/${keys.length}`; badge.classList.toggle("is-done", done);
       badge.setAttribute("aria-label", done ? "다 적었어요" : `${keys.length}칸 중 ${n}칸 적었어요`);
     }
+    lockShootTab();
+  }
+  /** 4 촬영: 1·2·3 탭을 다 채워야(모두 초록 ✔) 열린다. 모르는 칸은 '.' */
+  function fillLeft() {
+    let left = 0;
+    for (const keys of Object.values(FILL)) left += keys.filter((k) => { const v = getPath(st, k); return !(v === true || (typeof v === "string" && v.trim() !== "")); }).length;
+    return left;
+  }
+  function lockShootTab() {
+    const left = fillLeft();
+    const t4 = $('.wc-step[data-go="shoot"]'), nb = $("[data-wc-to-shoot]"), nh = $("[data-wc-shoot-hint]");
+    if (t4) { t4.classList.toggle("is-locked", left > 0); t4.title = left ? "1·2·3 탭을 다 채우면 열려요" : ""; if (left) t4.disabled = true; else if (!(recorder || counting || merging)) t4.disabled = false; }
+    if (nb) { nb.disabled = left > 0; nh.textContent = left ? `빈칸 ${left}개 · 모르는 칸은 '.'을 넣어요` : "✔ 다 적었어요"; nh.classList.toggle("is-ok", !left); }
   }
   document.addEventListener("input", () => { paintFill(); paintDates(); });
 
@@ -259,13 +272,14 @@ export async function startApp(ctx = {}) {
   function go(v) {
     if (recorder || counting || merging) return;
     if (!VIEWS.includes(v)) return;
+    if (v === "shoot" && fillLeft() > 0) v = "interview";   // 4 촬영 잠금
     view = v;
     $$(".wc-view").forEach((s) => { s.hidden = s.dataset.view !== v; });
     $("[data-wc-steps]").hidden = false;
     $$(".wc-step").forEach((b) => { if (b.dataset.go === v) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
     if (v === "shoot") enterShoot(); else leaveShoot();
     if (v === "finish") paintFinish();
-    lockFinishTab();
+    lockFinishTab(); lockShootTab();
     $(".wc-main").scrollTo({ top: 0 });   // 위쪽 메뉴는 고정, 내용 칸만 맨 위로
     $(`[data-view="${v}"] .wc-title`)?.focus?.();
   }
@@ -282,7 +296,8 @@ export async function startApp(ctx = {}) {
     if (now - lastPaint < (view === "shoot" ? 31 : 48)) return;
     lastPaint = now;
     const t = (now - t0) / 1000;
-    if (view === "forecast") paintPreview($('[data-wc-preview="board"]'), "board", t);
+    if (view === "setup") paintPreview($('[data-wc-preview="studio"]'), "studio", t);
+    else if (view === "forecast") paintPreview($('[data-wc-preview="board"]'), "board", t);
     else if (view === "interview" && st.interview.on) paintPreview($('[data-wc-preview="interview"]'), "interview", t);
     else if (view === "shoot") { stage.scene = scene; stage.draw(); paintMic(); }
   }
@@ -388,9 +403,11 @@ export async function startApp(ctx = {}) {
   $$("[data-wc-size]").forEach((b) => b.addEventListener("click", () => { st.look[scene].size = b.dataset.wcSize; save(); paintShoot(); }));
   $$("[data-wc-cappos]").forEach((b) => b.addEventListener("click", () => { st.captionPos = b.dataset.wcCappos; save(); paintShoot(); }));
   $$("[data-wc-capmode]").forEach((b) => b.addEventListener("click", () => { st.captionMode = b.dataset.wcCapmode; stage.restartCaption(); save(); paintShoot(); }));
-  $$("[data-wc-captag]").forEach((b) => b.addEventListener("click", () => { st.captionTag = b.dataset.wcCaptag; save(); paintShoot(); }));
-  const capInput = $("[data-wc-caption]");
-  capInput.addEventListener("input", () => { st.captions[scene] = capInput.value.slice(0, 40); stage.restartCaption(); save(); });
+  // 자막 글: 1 오프닝(장면 1)·3 인터뷰(장면 3) 탭에서 적는다. 장면 2는 자막 없음(과학 한 줄·꿀팁이 대신)
+  $$("[data-wc-cap]").forEach((inp) => {
+    inp.value = st.captions[inp.dataset.wcCap] || "";
+    inp.addEventListener("input", () => { st.captions[inp.dataset.wcCap] = inp.value.slice(0, 40); stage.restartCaption?.(); save(); });
+  });
 
   function paintShoot() {
     sceneBox.replaceChildren(...sceneList().map((s) => {
@@ -414,12 +431,15 @@ export async function startApp(ctx = {}) {
     // (세로 영상이거나, 기기가 세로인데 영상이 16:9 보다 좁게(정사각형 등) 잘려 들어올 때)
     const portrait = matchMedia("(orientation: portrait)").matches, ratio = v.videoWidth / (v.videoHeight || 1);
     $("[data-wc-rotate]").hidden = !(scene === "interview" && camera.ready && (ratio < 1 || (portrait && ratio < 1.5)));
-    if (document.activeElement !== capInput) capInput.value = st.captions[scene] || "";
+    // 📺 자막 설정: 그 장면에 자막 글이 있을 때만 보인다
+    const capOn = scene !== "board" && !!String(st.captions[scene] || "").trim();
+    $("[data-wc-cap-set]").hidden = !capOn;
+    const none = $("[data-wc-cap-none]"); none.hidden = capOn;
+    none.textContent = scene === "board" ? "📺 장면 2는 자막 대신 과학 한 줄·생활 꿀팁이 나와요." : `📺 이 장면은 자막이 없어요 (${scene === "studio" ? "1 오프닝" : "3 인터뷰"} 탭에서 적어요)`;
     $$("[data-wc-pos]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wcPos === st.look[scene].pos)));
     $$("[data-wc-size]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wcSize === st.look[scene].size)));
     $$("[data-wc-cappos]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wcCappos === st.captionPos)));
     $$("[data-wc-capmode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wcCapmode === st.captionMode)));
-    $$("[data-wc-captag]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.wcCaptag === st.captionTag)));
     $("[data-wc-cut]").setAttribute("aria-pressed", String(st.cutout && cutout.state !== "error"));
     const badge = $("[data-wc-cut-state]");
     const cs = st.cutout ? cutout.state : "off";
@@ -443,7 +463,7 @@ export async function startApp(ctx = {}) {
     nh.textContent = left ? `누르면 장면 ${left.no}로 넘어가요` : "✔ 모두 찍었어요";
     nh.classList.toggle("is-ok", !left);
     if (left && left.id === scene) { nb.textContent = `장면 ${left.no}을 찍어요`; nb.disabled = true; nh.textContent = "위의 '녹화 시작'을 눌러요"; nh.classList.remove("is-ok"); }
-    lockFinishTab(); lockNewBtn();
+    lockFinishTab(); lockNewBtn(); lockShootTab();
     if (!canRecord()) $("[data-wc-mic-note]").hidden = true;
   }
 
