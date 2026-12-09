@@ -1,13 +1,13 @@
 // 날씨 뉴스 스튜디오(원작: 기상캐스터 스튜디오) 화면 흐름: 1 방송 준비 → 2 날씨 자료 → 3 시민 인터뷰 → 4 촬영 → 5 완성(합치기·저장).
 // 학생·교사가 입력한 글은 캔버스 그림과 textContent 로만 쓴다(innerHTML 사용 안 함).
-import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.6";
-import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.6";
-import { drawNewsroom } from "./broadcast.js?v=2.6";
-import { Camera, Cutout } from "./camera.js?v=2.6";
-import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.6";
-import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.6";
-import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.6";
-import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.6";
+import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=2.7";
+import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=2.7";
+import { drawNewsroom } from "./broadcast.js?v=2.7";
+import { Camera, Cutout } from "./camera.js?v=2.7";
+import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=2.7";
+import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=2.7";
+import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=2.7";
+import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=2.7";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -208,8 +208,9 @@ export async function startApp(ctx = {}) {
   function paintDates() {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(st.forecast.date || "");
     let a = "", b = "", c = "";
-    if (m) { const d = new Date(+m[1], +m[2] - 1, +m[3]), t = new Date(d); t.setDate(d.getDate() + 1); a = `${d.getMonth() + 1}/${d.getDate()}`; c = `${t.getMonth() + 1}/${t.getDate()}`; b = `${t.getMonth() + 1}월 ${t.getDate()}일 (자동)`; }
-    $("[data-wc-tdate]").textContent = b;
+    const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+    if (m) { const d = new Date(+m[1], +m[2] - 1, +m[3]), t = new Date(d); t.setDate(d.getDate() + 1); a = `${d.getMonth() + 1}/${d.getDate()}`; c = `${t.getMonth() + 1}/${t.getDate()}`; b = iso(t); }
+    $("[data-wc-tdate]").value = b;   // 내일 날짜 칸: 오늘과 같은 형식, 자동
     $("[data-wc-d1]").textContent = a ? `오늘 ${a}` : "오늘";
     $("[data-wc-d2]").textContent = c ? `내일 ${c}` : "내일";
   }

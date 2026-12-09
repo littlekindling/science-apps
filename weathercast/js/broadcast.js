@@ -1,8 +1,8 @@
 // 실제 방송처럼 보이는 화면: 장면 1 뉴스룸(점 세계 지도 벽 + 넓은 앵커 데스크, 5가지 색)과
 // 장면 2 날씨 예보(왼쪽 날씨 표 + 날씨에 따라 바뀌는 흐릿한 사진 느낌 배경). 2026-11 교사가 고른 시안 A(뉴스룸)·B(날씨 예보).
 // 여기 색 값은 영상 속 꾸미기(배경 그림)다 — CLAUDE.md 의 꾸미기 전용 파일 예외.
-import { W, H, rr, font, fitText, lin, drawIcon, layer, drawPhoto, DUST_COLOR } from "./art.js?v=2.6";
-import { weatherLabel, newsLabel } from "./data.js?v=2.6";
+import { W, H, rr, font, fitText, lin, drawIcon, layer, drawPhoto, DUST_COLOR } from "./art.js?v=2.7";
+import { weatherLabel, newsLabel } from "./data.js?v=2.7";
 
 const TAU = Math.PI * 2;
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -220,7 +220,8 @@ function forecastTable(ctx, st, t) {
   let d1 = "", d2 = "";
   if (d) {
     const a = new Date(Number(d[1]), Number(d[2]) - 1, Number(d[3])), b = new Date(a); b.setDate(a.getDate() + 1);
-    d1 = ` ${a.getMonth() + 1}/${a.getDate()}`; d2 = ` ${b.getMonth() + 1}/${b.getDate()}`;
+    const W = "일월화수목금토";
+    d1 = ` ${a.getMonth() + 1}월 ${a.getDate()}일 (${W[a.getDay()]})`; d2 = ` ${b.getMonth() + 1}월 ${b.getDate()}일 (${W[b.getDay()]})`;
   }
   fitText(ctx, `오늘${d1}`, c1, y + 27, cw - 16, 28, 900, "center");
   fitText(ctx, `내일${d2}`, c2, y + 27, cw - 16, 28, 900, "center");

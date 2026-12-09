@@ -2,15 +2,16 @@
 //   1) 쌤허브 교사: 앱 목록·수업 흐름이 연 창(주소 launch=hub, flow=) → initHub(로그인·앱 스타일·수업 흐름 위젯)
 //   2) 학생: 참여 코드로 들어온 세션(?as=student&c=…) → initStudent(자동 로그아웃 포함)
 //   3) 단독: 그 밖의 주소(미리보기 주소로 다른 선생님께 공개한 것 포함) → 로그인 없이 바로 열린다
-import { APP_SLUG } from "./data.js?v=2.6";
-import { startApp } from "./app.js?v=2.6";
-import { setupOffline } from "./offline.js?v=2.6";
+import { APP_SLUG } from "./data.js?v=2.7";
+import { startApp } from "./app.js?v=2.7";
+import { setupOffline } from "./offline.js?v=2.7";
 
 const $ = (s) => document.querySelector(s);
 
 // '앱으로 설치' 단추: 설치할 수 있을 때만 보이고, 이미 설치한 앱으로 열었으면 숨긴다
 (function installButton() {
   const btn = $("[data-wc-install]");
+  if (!btn) return;   // v2.7: 앱으로 설치 단추 없앰
   const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const show = () => { btn.hidden = !(window.__wcInstall && !standalone()); };
   document.addEventListener("wc:installable", show);
@@ -34,7 +35,7 @@ async function main() {
     const { APP_ENTRY_ID } = await import("/shared/config.js");
     const me = await initStudent({ appSlug: APP_SLUG, contentId: q.get("c") || APP_ENTRY_ID });
     ctx = { role: "student", studentName: me.name, keepAlive: () => me.idle?.extend?.() };
-    $("[data-wc-install]").hidden = true; $("[data-wc-install]").remove();   // 학생 화면에는 설치 단추를 두지 않는다
+    $("[data-wc-install]")?.remove();   // 학생 화면에는 설치 단추를 두지 않는다
   } else if (q.get("launch") === "hub" || q.has("flow")) {
     const { initHub } = await import("/shared/index.js");
     const { APP_ENTRY_ID } = await import("/shared/config.js");

@@ -281,3 +281,7 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 .wc-newhint { font-size: 12px; opacity: .6; }
 .wc-view--shoot .wc-recrow > .wc-rec, .wc-view--shoot .wc-recrow > [data-wc-play] { flex: 1 1 120px; }
 .wc-bar .ss-appbar__name { white-space: nowrap; flex-shrink: 0; }
+/* v2.7 */
+.wc-logo { width: 26px; height: 26px; border-radius: 6px; margin-right: 8px; vertical-align: -6px; flex-shrink: 0; }
+.wc-date--auto { pointer-events: none; color: inherit; font-weight: 400; padding: 6px 10px; background: var(--ss-field, #f1f3f5); }
+.wc-fin__foot { grid-column: 1 / -1; }

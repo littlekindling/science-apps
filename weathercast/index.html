@@ -4,25 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>날씨 뉴스 스튜디오</title>
-  <script src="../shared/ui/js/theme.js?v=2.6"></script>
-  <link rel="stylesheet" href="../shared/ui/css/tokens.css?v=2.6">
-  <link rel="stylesheet" href="../shared/ui/css/components.css?v=2.6">
-  <link rel="stylesheet" href="../shared/ui/css/app-window.css?v=2.6">
-  <link rel="stylesheet" href="css/weathercast.css?v=2.6">
-  <link rel="stylesheet" href="../shared/ui/css/fonts.css?v=2.6">
-  <link rel="stylesheet" href="../shared/ui/css/skin-apple.css?v=2.6">
+  <script src="../shared/ui/js/theme.js?v=2.7"></script>
+  <link rel="stylesheet" href="../shared/ui/css/tokens.css?v=2.7">
+  <link rel="stylesheet" href="../shared/ui/css/components.css?v=2.7">
+  <link rel="stylesheet" href="../shared/ui/css/app-window.css?v=2.7">
+  <link rel="stylesheet" href="css/weathercast.css?v=2.7">
+  <link rel="stylesheet" href="../shared/ui/css/fonts.css?v=2.7">
+  <link rel="stylesheet" href="../shared/ui/css/skin-apple.css?v=2.7">
   <!-- 홈 화면에 추가(앱 아이콘) + 오프라인 저장(sw.js, js/offline.js) -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="img/icon-192.png">
   <link rel="apple-touch-icon" href="img/icon-192.png">
   <link rel="preload" href="../shared/ui/fonts/CookieRun-Black.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../shared/ui/fonts/CookieRun-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <script src="../shared/ui/js/ui.js?v=2.6" defer></script>
+  <script src="../shared/ui/js/ui.js?v=2.7" defer></script>
   <script>
     /* 앱 설치: 크롬이 "설치할 수 있어요"를 알려 주면 잡아 두었다가 '앱으로 설치' 단추로 띄운다(js/boot.js) */
     addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__wcInstall = e; document.dispatchEvent(new Event("wc:installable")); });
   </script>
-  <script type="module" src="js/boot.js?v=2.6"></script>
+  <script type="module" src="js/boot.js?v=2.7"></script>
   <script>
     /* 오래된 브라우저 안내: 앱 코드를 못 읽는 브라우저는 "불러오는 중"에서 멈추므로 10초 뒤 안내를 보여 준다 */
     setTimeout(function () {
@@ -37,8 +37,8 @@
 
   <!-- 앱 자체 메뉴(쌤허브 메뉴 없음): 앱 이름 · 단계 1~5 · 앱으로 설치 · 학생 초대(교사에게만). 위쪽은 고정, 아래 내용만 스크롤 -->
   <header class="ss-appbar wc-bar">
-    <span class="ss-appbar__name">날씨 뉴스 스튜디오</span>
-    <span class="ss-badge wc-ver">v2.6</span>
+    <span class="ss-appbar__name"><img class="wc-logo" src="img/icon-192.png" alt="" width="26" height="26">날씨 뉴스 스튜디오</span>
+    <span class="ss-badge wc-ver">v2.7</span>
     <nav class="wc-steps" data-wc-steps hidden aria-label="만드는 순서">
       <button type="button" class="wc-step" data-go="setup"><b>1</b><span><i class="wc-sl">장면1 </i>오프닝</span></button>
       <button type="button" class="wc-step" data-go="forecast"><b>2</b><span><i class="wc-sl">장면2 </i>날씨예보</span></button>
@@ -47,7 +47,6 @@
       <button type="button" class="wc-step" data-go="finish"><b>5</b><span>완성</span></button>
     </nav>
     <span class="wc-bar__btns">
-      <button class="ss-appbtn" type="button" data-wc-install hidden>앱으로 설치</button>
       <button class="ss-appbtn" type="button" data-wc-qr hidden>학생 초대 (QR)</button>
     </span>
   </header>
@@ -121,7 +120,7 @@
             <input class="ss-input ss-input--lg" data-f="forecast.region" maxlength="12" placeholder="지역" autocomplete="off"></label>
           <fieldset class="wc-set"><legend class="ss-label wc-day">오늘 <input class="ss-input wc-date" type="date" data-f="forecast.date" aria-label="오늘 날짜"></legend>
             <div class="wc-chips wc-chips--icon" data-wc-weather="forecast.weather"></div></fieldset>
-          <fieldset class="wc-set"><legend class="ss-label wc-day">내일 <span class="wc-date wc-date--auto" data-wc-tdate></span></legend>
+          <fieldset class="wc-set"><legend class="ss-label wc-day">내일 <input class="ss-input wc-date wc-date--auto" type="date" data-wc-tdate readonly tabindex="-1" aria-label="내일 날짜(자동)"></legend>
             <div class="wc-chips wc-chips--icon" data-wc-weather="forecast.tweather"></div></fieldset>
           <!-- 활동지 '2. 날씨 조사하기' 표와 같은 순서 -->
           <div class="wc-survey" role="group" aria-label="날씨 조사표">
@@ -290,9 +289,9 @@
             <button class="ss-btn" type="button" data-wc-download hidden>다시 저장하기</button>
             <button class="ss-btn" type="button" data-wc-share hidden disabled>공유하기</button></li>
         </ol>
-        <div class="wc-foot wc-fin__foot">
-          <button class="ss-btn wc-prev" type="button" data-go="shoot">이전</button>
-        </div>
+      </div>
+      <div class="wc-foot wc-fin__foot">
+        <button class="ss-btn wc-prev" type="button" data-go="shoot">이전</button>
       </div>
     </section>
   </main>
