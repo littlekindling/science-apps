@@ -297,3 +297,5 @@ html .wc .wc-bar.ss-appbar { background: var(--as-card); -webkit-backdrop-filter
 .wc-cap-none { font-size: 13px; opacity: .6; margin: 0 0 4px; }
 .wc-capfield small { font-weight: 400; opacity: .6; }
 .wc-view[data-view="setup"] .wc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wc-codein { text-align: center; font-size: 28px; letter-spacing: 12px; }
+.wc-code-err { color: #c92a2a; }

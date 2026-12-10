@@ -1,13 +1,13 @@
 // 날씨 뉴스 스튜디오(원작: 기상캐스터 스튜디오) 화면 흐름: 1 방송 준비 → 2 날씨 자료 → 3 시민 인터뷰 → 4 촬영 → 5 완성(합치기·저장).
 // 학생·교사가 입력한 글은 캔버스 그림과 textContent 로만 쓴다(innerHTML 사용 안 함).
-import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=3.0";
-import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=3.0";
-import { drawNewsroom } from "./broadcast.js?v=3.0";
-import { Camera, Cutout } from "./camera.js?v=3.0";
-import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=3.0";
-import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=3.0";
-import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=3.0";
-import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=3.0";
+import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=3.1";
+import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=3.1";
+import { drawNewsroom } from "./broadcast.js?v=3.1";
+import { Camera, Cutout } from "./camera.js?v=3.1";
+import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=3.1";
+import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=3.1";
+import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=3.1";
+import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=3.1";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -230,6 +230,11 @@ export async function startApp(ctx = {}) {
     }
     lockShootTab();
   }
+  /* 촬영 암호: 1·2·3 탭을 다 채운 뒤, 선생님이 불러 주는 암호를 넣어야 4 촬영이 열린다.
+     한 번 열면 이 태블릿에서는 '새 방송 만들기' 전까지 열려 있다. 암호를 바꾸려면 SHOOT_CODE 를 고친다 */
+  const SHOOT_CODE = "1004", CODE_KEY = "weathercast:shoot-open";
+  const isOpen = () => { try { return localStorage.getItem(CODE_KEY) === "1"; } catch { return false; } };
+  const setOpen = (v) => { try { v ? localStorage.setItem(CODE_KEY, "1") : localStorage.removeItem(CODE_KEY); } catch { /* 무시 */ } };
   /** 4 촬영: 1·2·3 탭을 다 채워야(모두 초록 ✔) 열린다. 모르는 칸은 '.' */
   function fillLeft() {
     let left = 0;
@@ -239,8 +244,9 @@ export async function startApp(ctx = {}) {
   function lockShootTab() {
     const left = fillLeft();
     const t4 = $('.wc-step[data-go="shoot"]'), nb = $("[data-wc-to-shoot]"), nh = $("[data-wc-shoot-hint]");
-    if (t4) { t4.classList.toggle("is-locked", left > 0); t4.title = left ? "1·2·3 탭을 다 채우면 열려요" : ""; if (left) t4.disabled = true; else if (!(recorder || counting || merging)) t4.disabled = false; }
-    if (nb) { nb.disabled = left > 0; nh.textContent = left ? `빈칸 ${left}개 · 모르는 칸은 '.'을 넣어요` : "✔ 다 적었어요"; nh.classList.toggle("is-ok", !left); }
+    const open = isOpen();
+    if (t4) { t4.classList.toggle("is-locked", left > 0 || !open); t4.title = left ? "1·2·3 탭을 다 채우면 열려요" : open ? "" : "선생님 암호를 넣으면 열려요"; if (left) t4.disabled = true; else if (!(recorder || counting || merging)) t4.disabled = false; }
+    if (nb) { nb.disabled = left > 0; nb.textContent = !left && !open ? "🔒 다음: 촬영" : "다음: 촬영"; nh.textContent = left ? `빈칸 ${left}개 · 모르는 칸은 '.'을 넣어요` : open ? "✔ 다 적었어요" : "✔ 다 적었어요 · 선생님 암호로 열어요"; nh.classList.toggle("is-ok", !left); }
   }
   document.addEventListener("input", () => { paintFill(); paintDates(); });
 
@@ -273,6 +279,7 @@ export async function startApp(ctx = {}) {
     if (recorder || counting || merging) return;
     if (!VIEWS.includes(v)) return;
     if (v === "shoot" && fillLeft() > 0) v = "interview";   // 4 촬영 잠금
+    if (v === "shoot" && !isOpen()) { askCode(); return; }    // 선생님 암호
     view = v;
     $$(".wc-view").forEach((s) => { s.hidden = s.dataset.view !== v; });
     $("[data-wc-steps]").hidden = false;
@@ -701,6 +708,16 @@ export async function startApp(ctx = {}) {
     if (finalBlob) askSave(finalBlob, baseName(st.setup.news));   // 파일 이름을 정하고 저장
   });
 
+  /* ───── 촬영 암호 ───── */
+  const codeModal = $("#wc-code"), codeIn = $("[data-wc-code-in]"), codeErr = $("[data-wc-code-err]");
+  function askCode() { codeIn.value = ""; codeErr.hidden = true; window.SSUI?.openModal(codeModal); setTimeout(() => codeIn.focus(), 50); }
+  const tryCode = () => {
+    if (codeIn.value.trim() === SHOOT_CODE) { setOpen(true); window.SSUI?.closeModal(codeModal); toast("촬영이 열렸어요."); go("shoot"); }
+    else { codeErr.hidden = false; codeIn.value = ""; codeIn.focus(); }
+  };
+  $("[data-wc-code-ok]").addEventListener("click", tryCode);
+  codeIn.addEventListener("keydown", (e) => { if (e.key === "Enter") tryCode(); });
+
   /* ───── 새 방송 ───── */
   const resetModal = $("#wc-reset");
   $$("[data-wc-new]").forEach((b) => b.addEventListener("click", () => window.SSUI?.openModal(resetModal)));
@@ -714,7 +731,7 @@ export async function startApp(ctx = {}) {
     if (ctx.studentName) st.setup.caster = String(ctx.studentName).slice(0, 12);
     SCENE_KEYS.forEach((k) => { clips[k] = null; });
     Object.keys(photos).forEach((k) => { photos[k] = null; }); finalBlob = null; scene = "studio";
-    setSaved(false);
+    setSaved(false); setOpen(false);   // 새 방송은 촬영 암호부터 다시
     $("[data-wc-resume]").hidden = true;
     fillInputs(); go("setup");
     toast("새 방송을 시작해요.");
