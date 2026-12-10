@@ -1,13 +1,13 @@
 // 날씨 뉴스 스튜디오(원작: 기상캐스터 스튜디오) 화면 흐름: 1 방송 준비 → 2 날씨 자료 → 3 시민 인터뷰 → 4 촬영 → 5 완성(합치기·저장).
 // 학생·교사가 입력한 글은 캔버스 그림과 textContent 로만 쓴다(innerHTML 사용 안 함).
-import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=3.2";
-import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=3.2";
-import { drawNewsroom } from "./broadcast.js?v=3.2";
-import { Camera, Cutout } from "./camera.js?v=3.2";
-import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=3.2";
-import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=3.2";
-import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=3.2";
-import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=3.2";
+import { CLOUD_OF, WEATHERS, STUDIOS, SCENES, MAX_CLIP_SEC, defaultState, cleanState, weatherLabel, fileName, baseName, cleanFileName, qualityOf } from "./data.js?v=3.3";
+import { W, H, drawStreet, drawIconTile, drawTitleCard } from "./art.js?v=3.3";
+import { drawNewsroom } from "./broadcast.js?v=3.3";
+import { Camera, Cutout } from "./camera.js?v=3.3";
+import { Stage, drawScene, OUT_W, OUT_H } from "./stage.js?v=3.3";
+import { ClipRecorder, mergeClips, canRecord, extOf, codecText, canShareFile, shareFile, downloadFile, sizeText, timeText } from "./record.js?v=3.3";
+import { loadDraft, saveDraft, clearDraft, putFile, getFile, clearFiles } from "./store.js?v=3.3";
+import { begin, end, leftovers, avoid, addAvoid, clearAvoid, clearAvoidCutout } from "./guard.js?v=3.3";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -245,8 +245,8 @@ export async function startApp(ctx = {}) {
     const left = fillLeft();
     const t4 = $('.wc-step[data-go="shoot"]'), nb = $("[data-wc-to-shoot]"), nh = $("[data-wc-shoot-hint]");
     const open = isOpen();
-    if (t4) { t4.classList.toggle("is-locked", left > 0 || !open); t4.title = left ? "1·2·3 탭을 다 채우면 열려요" : open ? "" : "선생님 암호를 넣으면 열려요"; if (left) t4.disabled = true; else if (!(recorder || counting || merging)) t4.disabled = false; }
-    if (nb) { nb.disabled = left > 0; nb.textContent = !left && !open ? "🔒 다음: 촬영" : "다음: 촬영"; nh.textContent = left ? `빈칸 ${left}개 · 모르는 칸은 '.'을 넣어요` : open ? "✔ 다 적었어요" : "✔ 다 적었어요 · 선생님 암호로 열어요"; nh.classList.toggle("is-ok", !left); }
+    if (t4) { t4.classList.toggle("is-locked", left > 0 || !open); t4.title = left ? "1·2·3 탭을 다 채우면 열려요" : open ? "" : "암호를 넣으면 열려요"; if (left) t4.disabled = true; else if (!(recorder || counting || merging)) t4.disabled = false; }
+    if (nb) { nb.disabled = left > 0; nb.textContent = !left && !open ? "🔒 다음: 촬영" : "다음: 촬영"; nh.textContent = left ? `빈칸 ${left}개 · 모르는 칸은 '.'을 넣어요` : open ? "✔ 다 적었어요" : "✔ 다 적었어요 · 암호로 열어요"; nh.classList.toggle("is-ok", !left); }
   }
   document.addEventListener("input", () => { paintFill(); paintDates(); });
 

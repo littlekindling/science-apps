@@ -1,6 +1,6 @@
 // 오프라인 저장 켜기: 서비스 워커(sw.js)를 등록하고, 배경 지우기 파일을 미리 받아 둔다.
 // 처음 다 받아지면 한 번 "이제 인터넷 없이도 열 수 있어요"라고 알려 준다.
-import { VISION, MODEL } from "./camera.js?v=3.2";
+import { VISION, MODEL } from "./camera.js?v=3.3";
 
 const DONE_KEY = "weathercast:offline-ready";
 
